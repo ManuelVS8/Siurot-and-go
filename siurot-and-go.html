@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Siurot &amp; Go · Pantalla de pedido</title>
+<link rel="icon" type="image/x-icon" href="https://raw.githubusercontent.com/ManuelVS8/Audios-juegos-SCIENCE/refs/heads/main/icono.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#161311;
+  --panel:#211c19;
+  --cream:#FBF3E4;
+  --tomate:#E0402B;
+  --tomate-osc:#B62D1C;
+  --mostaza:#F2B01E;
+  --lechuga:#3E9B4F;
+  --sombra:rgba(22,19,17,.28);
+  --linea:rgba(22,19,17,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Outfit',system-ui,sans-serif;
+  background:
+    radial-gradient(circle at 50% 0%, #3a322c 0%, #1b1714 60%, #120f0d 100%);
+  min-height:100vh;
+  min-height:100dvh;
+  display:flex;justify-content:center;align-items:flex-start;
+  padding:0;color:var(--ink);
+}
+.kiosko{
+  width:100%;max-width:460px;height:100vh;height:100dvh;
+  background:var(--cream);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  box-shadow:0 0 60px rgba(0,0,0,.55);
+}
+
+/* ---------- CABECERA ---------- */
+header{
+  background:var(--panel);
+  color:var(--cream);
+  padding:14px 16px 12px;
+  position:relative;
+  flex:0 0 auto;
+  border-bottom:4px solid var(--tomate);
+}
+.marca{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:40px;height:40px;border-radius:12px;
+  background:linear-gradient(160deg,var(--mostaza),var(--tomate));
+  display:grid;place-items:center;flex:0 0 auto;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);
+}
+.logo-mark svg{width:26px;height:26px;display:block}
+.marca h1{
+  font-family:'Baloo 2',cursive;font-weight:800;
+  font-size:26px;line-height:1;margin:0;letter-spacing:.2px;
+}
+.marca h1 span{color:var(--mostaza)}
+.marca .claim{
+  font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;
+  opacity:.55;margin-top:3px;font-weight:500;
+}
+.modo-switch{margin-left:auto;display:flex;align-items:center;gap:3px;background:rgba(255,255,255,.1);border-radius:999px;padding:3px;flex:0 0 auto}
+.modo-switch button{border:0;background:transparent;color:rgba(251,243,228,.6);font-family:'Baloo 2';font-weight:600;font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.15s}
+.modo-switch button.on{background:var(--mostaza);color:#241b06}
+
+/* ---------- COMANDA ---------- */
+.capa-modo{position:absolute;inset:0;z-index:70;background:var(--cream);display:none;align-items:center;justify-content:center;padding:20px}
+.capa-modo.on{display:flex;animation:fadeIn .25s ease}
+.capa-modo-in{width:min(440px,100%);display:flex;flex-direction:column;gap:14px}
+.capa-modo-tit{font-family:'Baloo 2';font-weight:800;font-size:28px;text-align:center;color:#211c19;margin-bottom:6px}
+.modo-card{border:0;cursor:pointer;border-radius:22px;padding:22px 18px;background:var(--tomate);color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:.12s;font-family:'Outfit'}
+.modo-card.libre{background:var(--lechuga)}
+.modo-card:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.modo-ico{font-size:44px;line-height:1}
+.modo-nom{font-family:'Baloo 2';font-weight:800;font-size:26px}
+.modo-desc{font-size:14px;opacity:.92;text-align:center}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:400px){h1{font-size:20px!important}.claim{font-size:10px!important}.pedido-btn-mini{padding:6px 9px!important;font-size:11px!important}}
+.pedido-btn-mini{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.16);color:var(--cream);
+  transition:transform .12s,background .2s;
+}
+.pedido-btn-mini:active{transform:scale(.94)}
+.pedido-btn-mini.completa{background:var(--lechuga);color:#fff;animation:pulso 1.1s ease infinite}
+@keyframes pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.pedido-btn-mini.pop{animation:tabPop .42s cubic-bezier(.3,1.4,.5,1)}
+@keyframes tabPop{0%{transform:scale(.35)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+.comanda-top{cursor:pointer}
+.hof-tab{
+  position:absolute;left:14px;bottom:96px;z-index:19;
+  display:flex;align-items:center;gap:6px;border:0;cursor:pointer;
+  background:var(--ink);color:var(--mostaza);border-radius:999px;
+  padding:10px 15px 10px 12px;box-shadow:0 6px 16px rgba(0,0,0,.32);
+  font-family:'Baloo 2';font-weight:800;font-size:14px;
+  transition:transform .12s;
+}
+.hof-tab:active{transform:scale(.95)}
+.hof-tab svg{width:20px;height:20px;flex:0 0 auto}
+.rk-pos{
+  width:28px;height:28px;border-radius:999px;background:#f1e8d4;color:#6d5f45;
+  display:grid;place-items:center;font-family:'Baloo 2';font-weight:800;font-size:13px;flex:0 0 auto;
+}
+#rankingLista .linea:nth-child(1) .rk-pos{background:var(--mostaza);color:#241b06}
+#rankingLista .linea:nth-child(2) .rk-pos{background:#d9d2c2;color:#4a423b}
+#rankingLista .linea:nth-child(3) .rk-pos{background:#e0b184;color:#4a2f16}
+.campo-nombre{
+  width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--linea);
+  font-family:'Outfit';font-size:15px;margin-bottom:14px;box-sizing:border-box;color:var(--ink);
+}
+.campo-nombre:focus{outline:2px solid var(--mostaza);border-color:var(--mostaza)}
+.sheet.recogiendo{
+  transition:none;
+  transform-origin:calc(100% - 90px) 0%;
+  animation:recogerComanda .6s cubic-bezier(.5,0,.75,0) forwards;
+}
+@keyframes recogerComanda{
+  0%{transform:translateY(0) scale(1) rotate(0deg);opacity:1}
+  100%{transform:translateY(-65vh) scale(.04) rotate(-8deg);opacity:0}
+}
+.cl-lineas{overflow-y:auto;padding:0 16px 8px;flex:1}
+.cl-linea{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--linea)}
+.cl-check{
+  width:24px;height:24px;border-radius:999px;flex:0 0 auto;
+  border:2px solid var(--linea);display:grid;place-items:center;
+  font-weight:800;font-size:13px;color:transparent;transition:.2s;
+}
+.cl-linea.hecho .cl-check{background:var(--lechuga);border-color:var(--lechuga);color:#fff;animation:pop .25s ease}
+.cl-linea.exceso .cl-check{background:var(--tomate);border-color:var(--tomate);color:#fff}
+.cl-art{width:36px;height:36px;flex:0 0 auto}
+.cl-art svg{width:100%;height:100%}
+.cl-nom{flex:1;position:relative;font-family:'Baloo 2';font-weight:600;font-size:14.5px;color:var(--ink);transition:color .3s}
+.cl-tache{
+  position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;
+  background:var(--tomate);border-radius:3px;
+  transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.3,.9,.3,1);
+}
+.cl-linea.hecho .cl-tache{transform:scaleX(1)}
+.cl-linea.hecho .cl-nom{color:#8d8177}
+.cl-cant{
+  font-family:'Baloo 2';font-weight:800;font-size:13.5px;
+  background:#f1e8d4;color:#6d5f45;padding:3px 9px;border-radius:999px;flex:0 0 auto;
+  font-variant-numeric:tabular-nums;
+}
+.cl-linea.hecho .cl-cant{background:rgba(62,155,79,.16);color:#2b6a37}
+.cl-linea.exceso .cl-cant{background:rgba(224,64,43,.14);color:var(--tomate-osc)}
+.cl-linea.parcial .cl-cant{background:rgba(242,176,30,.22);color:#7a5710}
+.comanda-extras{margin:0 16px 8px;padding:10px 12px;border-radius:12px;background:rgba(224,64,43,.08);border:1.5px dashed var(--tomate)}
+.cl-tit-extra{font-family:'Baloo 2';font-weight:700;font-size:12.5px;color:var(--tomate-osc);margin-bottom:4px}
+
+
+/* ---------- PESTAÑAS ---------- */
+.tabs{
+  flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;
+  padding:12px 14px;background:var(--cream);
+  border-bottom:1px solid var(--linea);
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;border:1.5px solid var(--linea);background:#fff;
+  border-radius:14px;padding:7px 13px;cursor:pointer;
+  font-family:'Baloo 2';font-weight:600;font-size:14px;color:var(--ink);
+  display:flex;align-items:center;gap:7px;transition:.16s;
+}
+.tab svg{width:20px;height:20px;display:block}
+.tab.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+
+/* ---------- PRODUCTOS ---------- */
+.scroll{flex:1 1 auto;overflow-y:auto;padding:14px 14px 118px;-webkit-overflow-scrolling:touch}
+.seccion-tit{
+  font-family:'Baloo 2';font-weight:700;font-size:19px;margin:2px 0 12px;
+  display:flex;align-items:center;gap:8px;
+}
+.seccion-tit::after{content:'';flex:1;height:2px;background:var(--linea);border-radius:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{
+  background:#fff;border-radius:18px;padding:11px 11px 10px;
+  border:1.5px solid var(--linea);
+  box-shadow:0 2px 0 rgba(22,19,17,.06);
+  cursor:pointer;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  transition:transform .12s, box-shadow .12s;
+}
+.card:active{transform:scale(.96)}
+.card .art{width:74px;height:74px;display:grid;place-items:center}
+.card .art svg{width:100%;height:100%;display:block}
+.card .nom{
+  font-family:'Baloo 2';font-weight:600;font-size:14px;line-height:1.15;
+  text-align:center;min-height:32px;display:flex;align-items:center;
+}
+.card .pre{
+  font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;
+  background:var(--mostaza);color:#2a1f05;
+  padding:3px 11px;border-radius:999px;
+}
+.badge{
+  position:absolute;top:7px;right:7px;
+  background:var(--tomate);color:#fff;font-weight:700;font-size:12.5px;
+  min-width:23px;height:23px;border-radius:999px;
+  display:grid;place-items:center;padding:0 6px;
+  box-shadow:0 2px 6px rgba(224,64,43,.45);
+  animation:pop .22s ease;
+}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+.nota{
+  font-size:12.5px;color:#6d635a;margin:-4px 0 12px;line-height:1.4;
+}
+
+/* ---------- BARRA INFERIOR ---------- */
+.barra{
+  position:absolute;left:0;right:0;bottom:0;
+  background:var(--panel);color:var(--cream);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:14px;
+  box-shadow:0 -8px 24px rgba(0,0,0,.25);
+  z-index:20;
+}
+.barra .info{flex:1;min-width:0}
+.barra .cuenta{font-size:11.5px;letter-spacing:.5px;opacity:.6;text-transform:uppercase;font-weight:600}
+.barra .tot{font-family:'Baloo 2';font-weight:800;font-size:26px;line-height:1.05;font-variant-numeric:tabular-nums}
+.btn{
+  border:0;border-radius:14px;font-family:'Baloo 2';font-weight:700;
+  cursor:pointer;transition:transform .12s,filter .12s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn:active{transform:scale(.95)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-pri{background:var(--tomate);color:#fff;font-size:17px;padding:13px 24px;box-shadow:0 3px 0 var(--tomate-osc)}
+.btn-sec{background:rgba(251,243,228,.14);color:var(--cream);font-size:15px;padding:12px 15px}
+.btn-ghost{background:#fff;border:1.5px solid var(--linea);color:var(--ink);font-size:15px;padding:11px 16px}
+.btn-verde{background:var(--lechuga);color:#fff;font-size:17px;padding:13px 20px;box-shadow:0 3px 0 #2b7439}
+
+/* ---------- HOJA DE RESUMEN DEL PEDIDO ---------- */
+.sheet-bg{
+  position:absolute;inset:0;background:rgba(22,19,17,.55);
+  opacity:0;pointer-events:none;transition:.2s;z-index:30;
+}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:31;
+  background:var(--cream);border-radius:24px 24px 0 0;
+  transform:translateY(101%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  max-height:82%;display:flex;flex-direction:column;
+}
+.sheet.on{transform:translateY(0)}
+.sheet .asa{width:44px;height:5px;border-radius:99px;background:var(--linea);margin:10px auto 4px}
+.sheet h2{font-family:'Baloo 2';font-weight:800;font-size:21px;margin:6px 16px 2px}
+.sheet .sub{font-size:12.5px;color:#6d635a;margin:0 16px 10px}
+.lineas{overflow-y:auto;padding:0 16px 8px;flex:1}
+.linea{
+  display:flex;align-items:center;gap:11px;padding:9px 0;
+  border-bottom:1px dashed var(--linea);
+}
+.linea .art{width:42px;height:42px;flex:0 0 auto}
+.linea .art svg{width:100%;height:100%}
+.linea .t{flex:1;min-width:0}
+.linea .t b{font-family:'Baloo 2';font-weight:600;font-size:15px;display:block}
+.linea .t span{font-size:12.5px;color:#6d635a;font-variant-numeric:tabular-nums}
+.l-imp{font-family:'Baloo 2';font-weight:800;font-size:15px;color:var(--ink);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{
+  width:30px;height:30px;border-radius:10px;border:1.5px solid var(--linea);
+  background:#fff;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer;
+  display:grid;place-items:center;line-height:1;font-family:'Outfit';
+}
+.qty b{min-width:18px;text-align:center;font-variant-numeric:tabular-nums;font-size:15px}
+.sheet-pie{
+  padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+  border-top:2px solid var(--linea);
+}
+.sheet-pie .fila-tot{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.sheet-pie .fila-tot .lab{font-size:13px;color:#6d635a;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.sheet-pie .tot{font-family:'Baloo 2';font-weight:800;font-size:27px;font-variant-numeric:tabular-nums}
+.sheet-pie .acciones{display:flex;gap:10px}
+.sheet-pie .btn-ghost{flex:0 0 auto}
+.sheet-pie .btn-pri{flex:1}
+.vacio{text-align:center;color:#6d635a;padding:34px 16px;font-size:14.5px}
+
+/* ---------- PANTALLA DE PAGO (DINERO) ---------- */
+.pago{
+  position:absolute;inset:0;z-index:40;background:var(--cream);
+  display:flex;flex-direction:column;
+  transform:translateX(101%);transition:transform .3s cubic-bezier(.3,.9,.3,1);
+}
+.pago.on{transform:translateX(0)}
+.pago-hd{
+  background:var(--panel);color:var(--cream);padding:12px 14px;
+  display:flex;align-items:center;gap:10px;border-bottom:4px solid var(--mostaza);
+}
+.pago-hd .volver{
+  width:36px;height:36px;border-radius:11px;border:0;flex:0 0 auto;
+  background:rgba(251,243,228,.14);color:var(--cream);font-size:19px;cursor:pointer;
+  display:grid;place-items:center;
+}
+.pago-hd .txt{flex:1;min-width:0}
+.pago-hd .txt b{font-family:'Baloo 2';font-weight:800;font-size:16.5px;display:block;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pago-hd .txt span{font-size:10.5px;opacity:.6;letter-spacing:.3px}
+.pago-hd-total{
+  flex:0 0 auto;text-align:right;background:rgba(242,176,30,.16);
+  border:1.5px solid rgba(242,176,30,.4);border-radius:13px;padding:5px 12px;
+}
+.pago-hd-total .lab{display:block;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(251,243,228,.6);font-weight:700}
+.pago-hd-total .val{display:block;font-family:'Baloo 2';font-weight:800;font-size:19px;color:var(--mostaza);font-variant-numeric:tabular-nums;line-height:1.2}
+.pago-scroll{flex:1;overflow-y:auto;padding:10px 14px 120px}
+.dinero-tit{
+  font-family:'Baloo 2';font-weight:700;font-size:16px;margin:14px 0 9px;
+  display:flex;align-items:center;gap:8px;color:#4a423b;
+}
+.dinero-tit::after{content:'';flex:1;height:2px;background:var(--linea);border-radius:2px}
+.dgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.dgrid.bill{grid-template-columns:1fr 1fr}
+.dcard{
+  background:#fff;border:1.5px solid var(--linea);border-radius:16px;
+  padding:8px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:5px;
+  position:relative;cursor:pointer;
+}
+.dcard.sel{border-color:var(--lechuga);box-shadow:0 0 0 2px rgba(62,155,79,.2)}
+.dcard .pieza{width:100%;display:grid;place-items:center}
+.dcard .pieza svg{display:block;width:100%;height:auto;max-width:64px}
+.dgrid.bill .dcard .pieza svg{max-width:90px}
+.dctrl{display:flex;align-items:center;gap:6px;width:100%;justify-content:center}
+.dctrl button{
+  width:28px;height:28px;border-radius:9px;border:1.5px solid var(--linea);
+  background:var(--cream);font-size:16px;font-weight:700;cursor:pointer;
+  display:grid;place-items:center;line-height:1;color:var(--ink);
+}
+.dctrl button:disabled{opacity:.3}
+.dctrl .n{
+  min-width:30px;text-align:center;font-family:'Baloo 2';font-weight:800;font-size:20px;
+  font-variant-numeric:tabular-nums;
+}
+.dctrl .n.z{color:#c3b9ac}
+.bandeja-barra{
+  position:absolute;left:0;right:0;bottom:0;z-index:41;
+  background:var(--panel);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  display:flex;gap:10px;align-items:center;
+  box-shadow:0 -8px 24px rgba(0,0,0,.25);
+}
+.bandeja-barra .btn-pri{flex:1}
+
+/* ---------- RECIBO / TICKET ---------- */
+.recibo{
+  position:absolute;inset:0;z-index:50;background:var(--cream);
+  display:flex;flex-direction:column;
+  transform:translateY(101%);transition:transform .32s cubic-bezier(.3,.9,.3,1);
+}
+.recibo.on{transform:translateY(0)}
+.recibo-hd{
+  background:var(--panel);color:var(--cream);padding:16px 16px 14px;
+  text-align:center;border-bottom:4px solid var(--lechuga);
+}
+.recibo-hd b{font-family:'Baloo 2';font-weight:800;font-size:19px;display:block}
+.recibo-hd span{font-size:11.5px;opacity:.6;letter-spacing:.4px}
+.recibo-scroll{flex:1;overflow-y:auto;padding-bottom:110px}
+.printer{
+  width:min(300px,84%);height:26px;margin:18px auto 0;position:relative;
+  background:linear-gradient(180deg,#2b2521,#17130f);
+  border-radius:11px 11px 3px 3px;
+  box-shadow:0 5px 0 #14100d, inset 0 -5px 4px rgba(0,0,0,.4);
+}
+.printer::before{
+  content:'';position:absolute;left:11px;top:8px;width:9px;height:9px;border-radius:50%;
+  background:var(--tomate);box-shadow:inset 0 -2px 0 rgba(0,0,0,.4);
+}
+.printer::after{
+  content:'';position:absolute;left:15%;right:15%;bottom:6px;height:6px;border-radius:4px;
+  background:#000;box-shadow:inset 0 2px 3px #000;
+}
+.ticket-wrap{
+  width:min(320px,86%);margin:0 auto;overflow:hidden;max-height:0;
+  transition:max-height 1.05s cubic-bezier(.22,.85,.3,1);
+}
+.papel{transform-origin:top center}
+.papel.imprimiendo{animation:cae 1.15s ease .05s both}
+@keyframes cae{
+  0%{transform:translateY(-30px) rotate(-2.6deg)}
+  55%{transform:translateY(7px) rotate(1.3deg)}
+  80%{transform:translateY(-2px) rotate(-.4deg)}
+  100%{transform:none}
+}
+.ticket{
+  background:#fffaf0;color:#2b2620;font-family:'Courier New',Courier,monospace;
+  font-size:12.5px;line-height:1.55;padding:16px 15px 8px;
+  box-shadow:0 14px 26px rgba(0,0,0,.2);
+}
+.t-zig{
+  height:12px;
+  background-image:
+    linear-gradient(135deg,#fffaf0 50%,transparent 50%),
+    linear-gradient(-135deg,#fffaf0 50%,transparent 50%);
+  background-position:left bottom;background-size:14px 14px;background-repeat:repeat-x;
+  filter:drop-shadow(0 4px 4px rgba(33,28,25,.18));
+}
+.t-cab{text-align:center;margin-bottom:4px}
+.t-logo{font-weight:800;font-size:16px;letter-spacing:1.5px}
+.t-sub{font-size:10.5px;opacity:.7;margin-top:1px}
+.t-fecha{font-size:10px;opacity:.55;margin-top:3px}
+.t-pedido{font-size:10px;opacity:.5;margin-top:1px}
+.t-linea{border-top:1px dashed #c9bfa9;margin:9px 0}
+.t-fila{display:flex;justify-content:space-between;gap:10px;padding:1.5px 0}
+.t-fila span:last-child{font-variant-numeric:tabular-nums;flex:0 0 auto;white-space:nowrap}
+.t-total{
+  display:flex;justify-content:space-between;background:#2b2620;color:#fffaf0;
+  font-weight:700;font-size:15px;padding:6px 9px;margin:8px -6px;
+  font-variant-numeric:tabular-nums;border-radius:2px;
+}
+.t-tit{font-weight:700;font-size:10.5px;letter-spacing:1.2px;margin:0 0 4px;text-transform:uppercase;opacity:.6;text-align:center}
+.t-badge{margin-top:9px;padding:8px 9px;border-radius:8px;font-size:11.5px;line-height:1.42;border:1.5px dashed}
+.t-badge.ok{background:rgba(62,155,79,.14);color:#1F7A33;border-color:#1F7A33}
+.t-badge.tip{background:rgba(242,176,30,.16);color:#8a6410;border-color:#C08A12}
+.t-gracias{text-align:center;margin-top:11px;font-weight:700;font-size:12px}
+.t-barcode{margin-top:9px;display:flex;justify-content:center}
+.recibo-barra{
+  position:absolute;left:0;right:0;bottom:0;z-index:51;
+  background:var(--panel);padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+  box-shadow:0 -8px 24px rgba(0,0,0,.25);
+}
+.recibo-barra .btn{width:100%}
+
+/* ---------- MODAL ---------- */
+.modal-bg{
+  position:absolute;inset:0;z-index:60;background:rgba(22,19,17,.62);
+  display:grid;place-items:center;padding:22px;
+  opacity:0;pointer-events:none;transition:.18s;
+}
+.modal-bg.on{opacity:1;pointer-events:auto}
+.modal{
+  background:var(--cream);border-radius:24px;padding:26px 22px 20px;
+  width:100%;max-width:330px;text-align:center;
+  transform:scale(.85);transition:transform .22s cubic-bezier(.3,1.4,.5,1);
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+}
+.modal-bg.on .modal{transform:scale(1)}
+.modal .sello{
+  width:78px;height:78px;border-radius:26px;margin:0 auto 14px;
+  display:grid;place-items:center;font-size:40px;
+}
+.modal.ok .sello{background:rgba(62,155,79,.16)}
+.modal.ko .sello{background:rgba(224,64,43,.14)}
+.modal h3{font-family:'Baloo 2';font-weight:800;font-size:25px;margin:0 0 8px;line-height:1.1}
+.modal.ok h3{color:var(--lechuga)}
+.modal.ko h3{color:var(--tomate)}
+.modal p{font-size:15px;color:#5a5149;margin:0 0 18px;line-height:1.45}
+.modal p b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:17px}
+.modal .acciones{display:flex;gap:9px;flex-direction:column}
+.modal .btn{width:100%}
+
+/* confeti */
+.confeti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:59}
+.confeti i{
+  position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;
+  animation:caer linear forwards;
+}
+@keyframes caer{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+
+@keyframes shake{
+  10%,90%{transform:translateX(-1px)}
+  20%,80%{transform:translateX(2px)}
+  30%,50%,70%{transform:translateX(-6px)}
+  40%,60%{transform:translateX(6px)}
+}
+.kiosko.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+
+@media (max-width:360px){
+  .grid{gap:9px}
+  .card .art{width:64px;height:64px}
+  .dgrid{gap:7px}
+}
+
+/* ---------- PANTALLAS ANCHAS (PC de aula, proyector) ---------- */
+/* La app sigue siendo una pantalla de pedido vertical, pero aprovecha
+   el ancho disponible en vez de quedarse encogida en el centro. */
+@media (min-width:700px){
+  .kiosko{max-width:660px}
+  .grid{grid-template-columns:repeat(3,1fr);gap:13px}
+  .dgrid{grid-template-columns:repeat(4,1fr)}
+  .dgrid.bill{grid-template-columns:repeat(3,1fr)}
+  .scroll{padding-left:20px;padding-right:20px}
+  header,.tabs{padding-left:20px;padding-right:20px}
+  .barra{padding-left:20px;padding-right:20px}
+}
+@media (min-width:980px){
+  .kiosko{max-width:900px}
+  .grid{grid-template-columns:repeat(4,1fr);gap:15px}
+  .card{padding:13px 12px 12px}
+  .card .art{width:88px;height:88px}
+  .card .nom{font-size:15px;min-height:34px}
+  .card .pre{font-size:15.5px}
+  .seccion-tit{font-size:21px}
+  .marca h1{font-size:29px}
+  .logo-mark{width:46px;height:46px}
+  .logo-mark svg{width:30px;height:30px}
+  .tab{font-size:15px;padding:8px 15px}
+  .scroll{padding-left:26px;padding-right:26px}
+  header,.tabs{padding-left:26px;padding-right:26px}
+  .barra{padding-left:26px;padding-right:26px;gap:18px}
+  .barra .tot{font-size:29px}
+  .pago-scroll{padding-left:26px;padding-right:26px}
+  .dgrid{grid-template-columns:repeat(8,1fr);gap:10px}
+  .dgrid.bill{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:1280px){
+  .kiosko{max-width:1080px}
+  .grid{grid-template-columns:repeat(5,1fr)}
+  .pago-scroll{padding-left:34px;padding-right:34px}
+  .dgrid{gap:13px}
+  .dgrid.bill{gap:13px}
+}
+@media (min-width:1600px){
+  .kiosko{max-width:1280px}
+  .grid{grid-template-columns:repeat(6,1fr)}
+}
+.ticket-wrap,.printer{max-width:380px}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.05s !important}
+}
+</style>
+</head>
+<body>
+<div class="kiosko" id="kiosko">
+
+  <header>
+    <div class="marca">
+      <div class="logo-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 26c0-11 11-17 24-17s24 6 24 17z" fill="#fff"/>
+          <rect x="7" y="27" width="50" height="7" rx="3.5" fill="#3E9B4F"/>
+          <rect x="8" y="35" width="48" height="9" rx="4.5" fill="#7a4a28"/>
+          <path d="M8 45h48c0 7-8 11-24 11S8 52 8 45z" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Siurot <span>&amp;</span> Go</h1>
+        <div class="claim">Pide · Paga · Disfruta</div>
+      </div>
+      <div class="modo-switch" id="modoSwitch">
+        <button class="pedido-btn-mini" id="pedidoBtn" onclick="abrirComanda()" hidden>
+          📋 Ver comanda <span id="comandaBadge">0/0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="capa-modo" id="capaModo">
+    <div class="capa-modo-in">
+      <div class="capa-modo-tit">¿Cómo quieres jugar?</div>
+      <button class="modo-card" onclick="elegirModo('comanda')">
+        <span class="modo-ico">📋</span>
+        <span class="modo-nom">Modo comanda</span>
+        <span class="modo-desc">Recibes un pedido y tienes que prepararlo exacto</span>
+      </button>
+      <button class="modo-card libre" onclick="elegirModo('libre')">
+        <span class="modo-ico">🍔</span>
+        <span class="modo-nom">Modo libre</span>
+        <span class="modo-desc">Pide lo que quieras y paga la cantidad exacta</span>
+      </button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <main class="scroll" id="scroll"></main>
+
+  <div class="barra">
+    <div class="info">
+      <div class="cuenta" id="cuenta">Bandeja vacía</div>
+      <div class="tot" id="totalBarra">0,00 €</div>
+    </div>
+    <button class="btn btn-pri" id="btnPagar" onclick="abrirResumen()" disabled>Pagar</button>
+  </div>
+
+  <!-- PANEL DE LA COMANDA -->
+  <div class="sheet-bg" id="comandaBg" onclick="cerrarComanda()"></div>
+  <section class="sheet comanda-sheet" id="comandaSheet">
+    <div class="comanda-top" onclick="cerrarComanda()">
+      <div class="asa"></div>
+      <h2>📋 Comanda</h2>
+      <div class="sub" id="comandaPersonas">Pedido para 2 personas</div>
+    </div>
+    <div class="cl-lineas" id="comandaLineas"></div>
+    <div class="comanda-extras" id="comandaExtras" hidden></div>
+    <div class="sheet-pie">
+      <button class="btn btn-ghost" style="width:100%" onclick="cerrarComanda()">Seguir sirviendo</button>
+    </div>
+  </section>
+
+  <!-- PESTAÑA Y PANEL DE MEJORES EMPLEADOS -->
+  <button class="hof-tab" id="hofTab" onclick="abrirRanking()" aria-label="Ver mejores empleados">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/>
+      <path d="M7 5H4a3 3 0 0 0 3 5M17 5h3a3 3 0 0 1-3 5"/>
+    </svg>
+    <span>Top</span>
+  </button>
+  <div class="sheet-bg" id="rankingBg" onclick="cerrarRanking()"></div>
+  <section class="sheet" id="rankingSheet">
+    <div class="comanda-top" onclick="cerrarRanking()">
+      <div class="asa"></div>
+      <h2>🏆 Mejores empleados</h2>
+      <div class="sub">Pedido exacto, con las menos monedas posibles, en el menor tiempo</div>
+    </div>
+    <div class="lineas" id="rankingLista"><div class="vacio">Cargando…</div></div>
+  </section>
+
+  <!-- MODAL: registrar nombre en el tablón -->
+  <div class="modal-bg" id="hofBg" onclick="if(event.target===this) cerrarHOF()">
+    <div class="modal ok">
+      <div class="sello">🏆</div>
+      <h3>¡Récord de la casa!</h3>
+      <p>Pedido exacto, con la combinación mínima de monedas y billetes, en <b id="hofTiempo">0s</b>. Apunta tu nombre en el tablón:</p>
+      <input id="hofNombre" class="campo-nombre" type="text" maxlength="24" placeholder="Nombre" autocomplete="off">
+      <input id="hofApellidos" class="campo-nombre" type="text" maxlength="40" placeholder="Apellidos" autocomplete="off">
+      <div class="acciones">
+        <button class="btn btn-verde" onclick="guardarHOF()">Guardar en el tablón</button>
+        <button class="btn btn-ghost" onclick="cerrarHOF()">No, gracias</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOJA DE RESUMEN -->
+  <div class="sheet-bg" id="sheetBg" onclick="cerrarSheet()"></div>
+  <section class="sheet" id="sheet">
+    <div class="asa"></div>
+    <h2>Tu pedido</h2>
+    <div class="sub">Revisa que todo esté correcto antes de pagar</div>
+    <div class="lineas" id="lineas"></div>
+    <div class="sheet-pie">
+      <div class="fila-tot"><span class="lab">Total</span><span class="tot" id="totalSheet">0,00 €</span></div>
+      <div class="acciones">
+        <button class="btn btn-ghost" onclick="pedirVaciar()">Vaciar</button>
+        <button class="btn btn-pri" onclick="abrirDinero()">Pagar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA DE PAGO (DINERO) -->
+  <section class="pago" id="pago">
+    <div class="pago-hd">
+      <button class="volver" onclick="cerrarDinero()" aria-label="Volver al pedido">←</button>
+      <div class="txt">
+        <b>Introduce el dinero</b>
+        <span>Elige billetes y monedas exactos</span>
+      </div>
+      <div class="pago-hd-total">
+        <span class="lab">Total</span>
+        <span class="val" id="totalPago">0,00 €</span>
+      </div>
+    </div>
+    <div class="pago-scroll">
+      <div class="dinero-tit">Monedas</div>
+      <div class="dgrid" id="gridMonedas"></div>
+      <div class="dinero-tit">Billetes</div>
+      <div class="dgrid bill" id="gridBilletes"></div>
+    </div>
+    <div class="bandeja-barra">
+      <button class="btn btn-sec" onclick="vaciarBandeja()">Quitar todo</button>
+      <button class="btn btn-pri" style="background:var(--lechuga);box-shadow:0 3px 0 #2b7439" onclick="comprobarPago()">Pagar</button>
+    </div>
+  </section>
+
+  <!-- RECIBO / TICKET -->
+  <section class="recibo" id="recibo">
+    <div class="recibo-hd">
+      <b>¡Pedido servido!</b>
+      <span>Aquí tienes tu ticket</span>
+    </div>
+    <div class="recibo-scroll">
+      <div class="printer"></div>
+      <div class="ticket-wrap" id="ticketWrap">
+        <div class="papel" id="papel">
+          <div class="ticket" id="ticketContenido"></div>
+          <div class="t-zig" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+    <div class="recibo-barra">
+      <button class="btn btn-verde" onclick="nuevoPedido()">Hacer otro pedido</button>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <div class="modal-bg" id="modalBg">
+    <div class="modal" id="modal">
+      <div class="sello" id="modalSello">✓</div>
+      <h3 id="modalTit"></h3>
+      <p id="modalTxt"></p>
+      <div class="acciones" id="modalAcc"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   SONIDO
+   - Archivos reales del alumno para tap / correcto / completado / victoria / error
+   - El traqueteo de la impresora del ticket se sintetiza (no había archivo para eso)
+   ========================================================= */
+const AUDIO_BASE = 'https://raw.githubusercontent.com/ManuelVS8/Efectos_audio/refs/heads/main/';
+const SND = {
+  tap:       new Audio(AUDIO_BASE + 'Tap.mp3'),
+  correcto:  new Audio(AUDIO_BASE + 'Correcto.mp3'),
+  completado:new Audio(AUDIO_BASE + 'Completado.mp3'),
+  victoria:  new Audio(AUDIO_BASE + 'Termin%C3%A9.mp3'),
+  error:     new Audio(AUDIO_BASE + 'Error.mp3')
+};
+Object.values(SND).forEach(a=>{ a.preload='auto'; });
+function reproducir(nombre, delayMs){
+  const base = SND[nombre]; if(!base) return;
+  const jugar = ()=>{ const a = base.cloneNode(true); a.play().catch(()=>{}); };
+  if(delayMs) setTimeout(jugar, delayMs); else jugar();
+}
+function vibrar(patron){
+  if(navigator.vibrate) try{ navigator.vibrate(patron); }catch(e){}
+}
+
+/* =========================================================
+   DATOS DEL MENÚ  (precios en céntimos — cifras irregulares)
+   ========================================================= */
+const CATS = [
+  {id:'burger', nom:'Hamburguesas', ico:'burger'},
+  {id:'pizza',  nom:'Pizzas',       ico:'pizza'},
+  {id:'turco',  nom:'Turca',        ico:'kebab'},
+  {id:'comple', nom:'Complementos', ico:'nuggets'},
+  {id:'acomp',  nom:'Acompañar',    ico:'fries'},
+  {id:'salsa',  nom:'Salsas',       ico:'sauce'},
+  {id:'bebida', nom:'Bebidas',      ico:'cup'},
+  {id:'postre', nom:'Postres',      ico:'cone'}
+];
+
+const MENU = [
+  // Hamburguesas
+  {c:'burger', n:'Hamburguesa clásica', p:447, i:'burger'},
+  {c:'burger', n:'Con queso',           p:516, i:'burgerCheese'},
+  {c:'burger', n:'Doble con queso',     p:693, i:'burgerDouble'},
+  {c:'burger', n:'Chicken crispy',      p:578, i:'burgerChicken'},
+  {c:'burger', n:'BBQ bacon',           p:652, i:'burgerBBQ'},
+  {c:'burger', n:'Vegetal',             p:534, i:'burgerVeg'},
+  // Pizzas
+  {c:'pizza', n:'Margarita',      p:749, i:'pizzaMarg'},
+  {c:'pizza', n:'Cuatro quesos',  p:926, i:'pizzaQuesos'},
+  {c:'pizza', n:'Barbacoa',       p:978, i:'pizzaBBQ'},
+  {c:'pizza', n:'Carbonara',      p:893, i:'pizzaCarb'},
+  {c:'pizza', n:'Pepperoni',      p:847, i:'pizzaPep'},
+  {c:'pizza', n:'Pizza infantil', p:587, i:'pizzaMini'},
+  // Turca
+  {c:'turco', n:'Kebab de ternera', p:647, i:'kebab'},
+  {c:'turco', n:'Kebab mixto',      p:692, i:'kebabMix'},
+  {c:'turco', n:'Dürüm de pollo',   p:723, i:'durum'},
+  {c:'turco', n:'Plato kebab',      p:836, i:'platoKebab'},
+  // Complementos
+  {c:'comple', n:'Alitas de pollo (6)', p:493, i:'wings'},
+  {c:'comple', n:'Nuggets (9)',         p:417, i:'nuggets'},
+  {c:'comple', n:'Aros de cebolla',     p:348, i:'rings'},
+  {c:'comple', n:'Chicken fried',       p:512, i:'chickenFried'},
+  {c:'comple', n:'Palitos de queso',    p:392, i:'cheeseSticks'},
+  // Acompañar
+  {c:'acomp', n:'Patatas fritas',    p:247, i:'fries'},
+  {c:'acomp', n:'Patatas grandes',   p:318, i:'friesBig'},
+  {c:'acomp', n:'Patatas bravas',    p:336, i:'bravas'},
+  {c:'acomp', n:'Ensalada fresca',   p:372, i:'salad'},
+  {c:'acomp', n:'Ensalada de col',   p:276, i:'coleslaw'},
+  // Salsas
+  {c:'salsa', n:'Kétchup',        p:35, i:'sauceRed'},
+  {c:'salsa', n:'Barbacoa',       p:42, i:'sauceBrown'},
+  {c:'salsa', n:'Queso cheddar',  p:58, i:'sauceCheddar'},
+  {c:'salsa', n:'Alioli',         p:47, i:'sauceWhite'},
+  {c:'salsa', n:'Mostaza y miel', p:53, i:'sauceYellow'},
+  {c:'salsa', n:'Picante',        p:38, i:'sauceHot'},
+  // Bebidas
+  {c:'bebida', n:'Refresco pequeño', p:178, i:'cupS'},
+  {c:'bebida', n:'Refresco mediano', p:224, i:'cupM'},
+  {c:'bebida', n:'Refresco grande',  p:263, i:'cupL'},
+  {c:'bebida', n:'Agua mineral',     p:117, i:'water'},
+  {c:'bebida', n:'Zumo de naranja',  p:236, i:'juice'},
+  {c:'bebida', n:'Batido de fresa',  p:287, i:'shake'},
+  {c:'bebida', n:'Café con leche',   p:154, i:'coffee'},
+  // Postres
+  {c:'postre', n:'Cono de helado',    p:163, i:'cone'},
+  {c:'postre', n:'Sundae chocolate',  p:227, i:'sundae'},
+  {c:'postre', n:'Donut glaseado',    p:187, i:'donut'},
+  {c:'postre', n:'Galleta gigante',   p:143, i:'cookie'},
+  {c:'postre', n:'Brownie',           p:246, i:'brownie'},
+  {c:'postre', n:'Tarta de queso',    p:329, i:'cheesecake'}
+];
+MENU.forEach((m,k)=>m.id='p'+k);
+
+const MONEDAS = [
+  {id:'c1',  v:1,   lab:'1 cént.',  tipo:'cobre', r:14},
+  {id:'c2',  v:2,   lab:'2 cént.',  tipo:'cobre', r:15},
+  {id:'c5',  v:5,   lab:'5 cént.',  tipo:'cobre', r:16.5},
+  {id:'c10', v:10,  lab:'10 cént.', tipo:'oro', r:18},
+  {id:'c20', v:20,  lab:'20 cént.', tipo:'oro', r:19.5},
+  {id:'c50', v:50,  lab:'50 cént.', tipo:'oro', r:21},
+  {id:'e1',  v:100, lab:'1 euro',   tipo:'bimetal1', r:22.5},
+  {id:'e2',  v:200, lab:'2 euros',  tipo:'bimetal2', r:24}
+];
+const BILLETES = [
+  {id:'b5',  v:500,  lab:'5 €',  base:'#8E9B93', claro:'#CBD8CF', oscuro:'#5F7A6A'},
+  {id:'b10', v:1000, lab:'10 €', base:'#C96A5C', claro:'#EFB0A3', oscuro:'#8F3B30'},
+  {id:'b20', v:2000, lab:'20 €', base:'#5E82B4', claro:'#A6C0DF', oscuro:'#31517C'},
+  {id:'b50', v:5000, lab:'50 €', base:'#D98A3A', claro:'#F2BE85', oscuro:'#9C5A16'}
+];
+const TODAS_DENOMS = MONEDAS.concat(BILLETES);
+const VALORES_DESC = TODAS_DENOMS.map(d=>d.v).sort((a,b)=>b-a);
+function etiquetaValor(v){ const d = TODAS_DENOMS.find(x=>x.v===v); return d? d.lab : eur(v); }
+
+/* =========================================================
+   ICONOS SVG
+   ========================================================= */
+function S(inner){return '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">'+inner+'</svg>';}
+const ST  = 'stroke="#4A2B14" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+const STT = 'stroke="#4A2B14" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
+
+/* --- Piezas de hamburguesa (capas apilables) --- */
+function panSup(y0){
+  const t = y0 - 22;
+  return '<path d="M10 ' + y0 + ' Q10 ' + t + ' 32 ' + t + ' Q54 ' + t + ' 54 ' + y0 + ' Z" fill="#F2B01E" ' + ST + '/>'
+    + '<ellipse cx="24" cy="' + (y0-10) + '" rx="1.6" ry="2.3" fill="#8a5a24" transform="rotate(-18 24 ' + (y0-10) + ')"/>'
+    + '<ellipse cx="32" cy="' + (y0-12.5) + '" rx="1.6" ry="2.3" fill="#8a5a24"/>'
+    + '<ellipse cx="40" cy="' + (y0-10) + '" rx="1.6" ry="2.3" fill="#8a5a24" transform="rotate(18 40 ' + (y0-10) + ')"/>';
+}
+const panInf = y => '<rect x="10" y="' + y + '" width="44" height="8" rx="4" fill="#F2B01E" ' + ST + '/>';
+function lechuga(y){ let d='M10 '+y+' h44 v2.5'; for(let i=0;i<6;i++) d+=' q-3.67 4.5 -7.34 0'; return '<path d="'+d+' z" fill="#66B34E" '+ST+'/>'; }
+const tomateRod = y => '<rect x="13" y="' + y + '" width="38" height="4.5" rx="2.2" fill="#E0402B" ' + ST + '/>';
+const quesoLoncha = y => '<path d="M10 ' + y + ' h44 v3.5 h-9 l-3 5.5 l-3 -5.5 h-13 l-3 5 l-3 -5 h-10 z" fill="#FFC53D" ' + ST + '/>';
+const salsaBBQraya = y => '<path d="M11 ' + y + ' h42 v3 h-8 l-2.5 4.5 l-2.5 -4.5 h-16 l-2.5 4.5 l-2.5 -4.5 h-8 z" fill="#7A3B12" ' + ST + '/>'
+  + '<ellipse cx="27" cy="' + (y+1.6) + '" rx="3" ry="1.5" fill="none" stroke="#F5E9D0" stroke-width="1.5"/>'
+  + '<ellipse cx="37" cy="' + (y+1.6) + '" rx="3" ry="1.5" fill="none" stroke="#F5E9D0" stroke-width="1.5"/>';
+function carnePatty(y, op){
+  op = op || {};
+  const f = op.pollo ? '#E8A33D' : op.verde ? '#3E9B4F' : '#8B5A2B';
+  let s = '<rect x="11" y="' + y + '" width="42" height="' + (op.pollo ? 8 : 7.5) + '" rx="3.9" fill="' + f + '" ' + ST + '/>';
+  const pc = op.pollo ? '#C77F22' : op.verde ? '#2C7038' : '#5E3A1B';
+  [[20, y+3.8],[30, y+2.6],[40, y+4.6],[48, y+2.8]].forEach(p => s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.1" fill="' + pc + '"/>');
+  return s;
+}
+function iconoBurger(o){
+  o = o || {};
+  const caps = []; let y = o.doble ? 30 : 32;
+  if(!o.doble){
+    caps.push(lechuga(y)); y += 5.5;
+    if(o.veg){ caps.push(tomateRod(y)); y += 4.5; caps.push(carnePatty(y,{verde:1})); y += 7; }
+    else{
+      if(o.queso){ caps.push(quesoLoncha(y)); y += 5; }
+      if(o.pollo){ caps.push(carnePatty(y,{pollo:1})); y += 8; }
+      else if(o.bbq){ caps.push(salsaBBQraya(y)); y += 5; caps.push(carnePatty(y)); y += 7.5; }
+      else{ caps.push(carnePatty(y)); y += 7.5; }
+    }
+  } else {
+    caps.push(quesoLoncha(y)); y += 5;
+    caps.push(carnePatty(y)); y += 7;
+    caps.push(carnePatty(y + 1)); y += 7;
+  }
+  return S(panSup(o.doble ? 30 : 32) + caps.reverse().join('') + panInf(y + .5));
+}
+
+/* --- Pizzas (porción triangular con toppings) --- */
+function iconoPizza(tipo){
+  let s = '<path d="M10 16 Q32 5 54 16 L33.6 55 Q32 58 30.4 55 Z" fill="#F5C542" ' + ST + '/>'
+    + '<path d="M10 16 Q32 5 54 16 L52.4 19.6 Q32 9.6 11.6 19.6 Z" fill="#D98E32" ' + ST + '/>';
+  const cir = (x,y,r,f,b) => '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+(b||'#B02E1D')+'" stroke-width="1.6"/>';
+  const hoja = (x,y,r) => '<ellipse cx="'+x+'" cy="'+y+'" rx="3.4" ry="1.8" fill="#3E9B4F" transform="rotate('+r+' '+x+' '+y+')"/>';
+  if(tipo === 'margarita'){
+    s += cir(22,27,3.2,'#E0402B') + cir(40,26,3.2,'#E0402B') + cir(31,37,2.8,'#E0402B')
+       + hoja(30,28,-25) + hoja(37,33,20) + hoja(25,35,15);
+  } else if(tipo === '4quesos'){
+    s += cir(23,27,3,'#6B87B8','#4a6390') + cir(40,26,3,'#FFF7E0','#c9b98a') + cir(31,36,3.2,'#FFC53D','#c98f12')
+       + cir(26,44,2.6,'#F0E2B6','#c9b98a') + cir(37,45,2.4,'#6B87B8','#4a6390')
+       + '<circle cx="23" cy="27" r="0.9" fill="#2f4468"/><circle cx="37" cy="45" r="0.9" fill="#2f4468"/>';
+  } else if(tipo === 'barbacoa'){
+    s += '<rect x="20" y="24" width="8" height="2.6" rx="1.3" fill="#7A3B12" transform="rotate(-18 24 25)" '+STT+'/>'
+       + '<rect x="34" y="23" width="8" height="2.6" rx="1.3" fill="#7A3B12" transform="rotate(14 38 24)" '+STT+'/>'
+       + '<rect x="26" y="36" width="9" height="2.6" rx="1.3" fill="#7A3B12" transform="rotate(-8 30 37)" '+STT+'/>'
+       + cir(33,29,1.4,'#FFF7EC','#c9b98a') + cir(23,33,1.4,'#FFF7EC','#c9b98a') + cir(38,40,1.3,'#FFF7EC','#c9b98a');
+  } else if(tipo === 'carbonara'){
+    s += cir(24,27,2.8,'#FFF3D6','#d9c7a7') + cir(39,26,2.8,'#FFF3D6','#d9c7a7') + cir(31,35,2.6,'#FFF3D6','#d9c7a7')
+       + '<rect x="21" y="33" width="6" height="2.4" rx="1.2" fill="#A34A2A" transform="rotate(-20 24 34)" '+STT+'/>'
+       + '<rect x="35" y="31" width="6" height="2.4" rx="1.2" fill="#A34A2A" transform="rotate(15 38 32)" '+STT+'/>'
+       + cir(28,44,2.4,'#D9C7A7','#a08a63') + cir(36,46,2.2,'#D9C7A7','#a08a63');
+  } else if(tipo === 'pepperoni'){
+    s += cir(22,26,3.6,'#E0402B') + cir(41,26,3.6,'#E0402B') + cir(31,35,3.6,'#E0402B') + cir(24,42,3.2,'#E0402B') + cir(38,43,3.2,'#E0402B')
+       + '<circle cx="21" cy="25" r="0.9" fill="#F5B5A6"/><circle cx="40" cy="25" r="0.9" fill="#F5B5A6"/><circle cx="30" cy="34" r="0.9" fill="#F5B5A6"/>';
+  } else { // infantil
+    s += '<path d="M32 36 c-4 -2.5 -6 -5 -4.5 -7.5 c1.2 -2 4 -1.8 4.5 .5 c.5 -2.3 3.3 -2.5 4.5 -.5 c1.5 2.5 -.5 5 -4.5 7.5 z" fill="#E0402B" '+STT+'/>'
+       + '<path d="M23 23 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2 z" fill="#F2B01E"/>'
+       + '<path d="M41 23 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2 z" fill="#F2B01E"/>';
+  }
+  return S(s);
+}
+
+/* --- Turca: kebab y dürüm --- */
+function wrap(o){
+  o = o || {};
+  const w = o.grande ? 44 : 38, h = o.grande ? 24 : 19, x = (64 - w) / 2, yc = o.yc || 32, y = yc - h/2;
+  let s = '<g transform="rotate(-16 32 ' + yc + ')">';
+  s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (h/2) + '" fill="#F0DCB4" ' + ST + '/>';
+  s += '<ellipse cx="' + (x + w - 2) + '" cy="' + yc + '" rx="4.2" ry="' + (h/2 - 1.5) + '" fill="' + (o.relleno || '#8B5A2B') + '" ' + ST + '/>';
+  for(let i = 0; i < 3; i++)
+    s += '<path d="M' + (x+11+i*9) + ' ' + (y+3) + ' L' + (x+7+i*9) + ' ' + (y+h-3) + '" stroke="#D9B98A" stroke-width="2" stroke-linecap="round" fill="none"/>';
+  s += '<ellipse cx="' + (x+4.5) + '" cy="' + yc + '" rx="4.5" ry="' + (h/2 - 1) + '" fill="#E8D2A4" ' + STT + '/>'
+     + '<path d="M' + (x+3) + ' ' + (yc-3.5) + ' q3.5 3.5 0 7" fill="none" stroke="#C9A96E" stroke-width="1.6" stroke-linecap="round"/>';
+  if(o.palillo) s += '<path d="M' + (x-5) + ' ' + yc + ' L' + (x+w+7) + ' ' + yc + '" stroke="#C77F22" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<circle cx="' + (x+w+8) + '" cy="' + yc + '" r="2" fill="#C77F22" stroke="#4A2B14" stroke-width="1.5"/>';
+  s += '</g>';
+  return S(s);
+}
+function iconoKebab(){
+  let s = '<ellipse cx="32" cy="35" rx="23" ry="14.5" fill="#F0DCB4" ' + ST + '/>'
+    + '<ellipse cx="32" cy="32" rx="17" ry="8" fill="#8B5A2B" ' + ST + '/>'
+    + '<path d="M18 28 q3.5 6 7 0 q3.5 6 7 0 q3.5 6 7 0 q3.5 6 7 0" fill="none" stroke="#66B34E" stroke-width="5" stroke-linecap="round"/>'
+    + '<circle cx="25" cy="33.5" r="2.6" fill="#E0402B" stroke="#4A2B14" stroke-width="1.6"/>'
+    + '<circle cx="33" cy="35" r="2.6" fill="#E0402B" stroke="#4A2B14" stroke-width="1.6"/>'
+    + '<circle cx="41" cy="33.5" r="2.6" fill="#E0402B" stroke="#4A2B14" stroke-width="1.6"/>'
+    + '<circle cx="29" cy="30.5" r="1.4" fill="#FFF7EC"/><circle cx="38" cy="30.5" r="1.4" fill="#FFF7EC"/>';
+  return S(s);
+}
+
+/* --- Complementos --- */
+function iconoAlitas(){
+  const ala = a => '<g transform="rotate(' + a + ' 32 41)">'
+    + '<rect x="29.5" y="15" width="5" height="9" rx="2.4" fill="#FFF3E0" ' + STT + '/>'
+    + '<ellipse cx="32" cy="34" rx="9" ry="12" fill="#D98E32" ' + ST + '/>'
+    + '<ellipse cx="29.5" cy="30" rx="3" ry="5" fill="#E8A33D"/></g>';
+  return S(ala(-26) + ala(26) + ala(0));
+}
+function iconoNuggets(){
+  const nug = (x,y,r) => '<g transform="rotate(' + r + ' ' + x + ' ' + y + ')">'
+    + '<rect x="' + (x-8) + '" y="' + (y-6) + '" width="16" height="12" rx="6" fill="#E8A33D" ' + ST + '/>'
+    + '<circle cx="' + (x-3) + '" cy="' + (y-1) + '" r="1" fill="#C77F22"/><circle cx="' + (x+3) + '" cy="' + (y+2) + '" r="1" fill="#C77F22"/></g>';
+  return S(nug(19,25,-18) + nug(43,21,14) + nug(30,43,-6) + nug(47,44,10));
+}
+function iconoAros(){
+  const aro = (cx,cy) => '<ellipse cx="' + cx + '" cy="' + cy + '" rx="11" ry="6.5" fill="#E8A33D" ' + ST + '/>'
+    + '<ellipse cx="' + cx + '" cy="' + cy + '" rx="5" ry="2.8" fill="#fff" ' + STT + '/>';
+  return S(aro(21,40) + aro(43,40) + aro(32,26));
+}
+function iconoChicken(){
+  let s = '<path d="M20 15 Q28 7 36 13 Q46 9 50 19 Q58 25 52 35 Q57 45 46 48 Q40 56 30 50 Q18 54 16 44 Q8 38 14 28 Q10 18 20 15 Z" fill="#D98E32" ' + ST + '/>';
+  [[22,22],[33,17],[44,22],[48,33],[40,46],[26,45],[17,33]].forEach(p => s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.2" fill="#B5761F"/>');
+  s += '<path d="M24 30 q5 4 10 0 M34 40 q5 3 9 -1" fill="none" stroke="#B5761F" stroke-width="1.6" stroke-linecap="round"/>';
+  return S(s);
+}
+function iconoPalitos(){
+  let s = '';
+  [14, 27, 40].forEach(x => {
+    s += '<rect x="' + x + '" y="19" width="10" height="31" rx="4" fill="#E8A33D" ' + ST + '/>'
+       + '<circle cx="' + (x+3.4) + '" cy="28" r="1" fill="#C77F22"/><circle cx="' + (x+6.6) + '" cy="35" r="1" fill="#C77F22"/><circle cx="' + (x+4) + '" cy="42" r="1" fill="#C77F22"/>'
+       + '<path d="M' + (x+2.6) + ' 19 v4.5 q0 2.2 1.6 2.2 t1.6 -2.2 v-4.5" fill="#FFC53D" stroke="#4A2B14" stroke-width="1.6" stroke-linejoin="round"/>';
+  });
+  return S(s);
+}
+
+/* --- Acompañar --- */
+function iconoPatatas(o){
+  o = o || {};
+  const grand = !!o.grande, cx = 32;
+  const fry = (x,y,r,c) => '<rect x="' + x + '" y="' + y + '" width="4.6" height="24" rx="2.3" fill="' + c + '" ' + STT + ' transform="rotate(' + r + ' ' + (x+2.3) + ' ' + (y+12) + ')"/>';
+  let s = fry(23,14,-12,'#FFC53D') + fry(30,11,0,'#F2B01E') + fry(37,14,13,'#FFC53D');
+  if(grand){
+    s = fry(15,17,-17,'#FFC53D') + fry(21,13,-9,'#F2B01E') + fry(28,10,-2,'#FFC53D') + fry(35,10,4,'#F2B01E') + fry(42,13,11,'#FFC53D') + fry(48,17,18,'#FFC53D');
+  }
+  const ancho = grand ? 17 : 13;
+  s += '<path d="M' + (cx-ancho) + ' 34 L' + (cx+ancho) + ' 34 L' + (cx+ancho-2.6) + ' ' + (grand?58:56) + ' L' + (cx-ancho+2.6) + ' ' + (grand?58:56) + ' Z" fill="#E0402B" ' + ST + '/>'
+     + '<path d="M' + (cx-ancho+1.4) + ' 41 h' + ((ancho-1.4)*2-2.8) + '" stroke="#F2B01E" stroke-width="3.6" stroke-linecap="round"/>';
+  if(o.bravas){
+    [[26,29],[33,26],[39,30],[30,34],[37,35]].forEach(p => s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.8" fill="#C21F1F"/>');
+    s += '<path d="M' + (cx-6) + ' 34 q1.5 4 -0.5 6.5 M' + (cx+5) + ' 34 q-1 4 1 6" stroke="#C21F1F" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+  }
+  return S(s);
+}
+function iconoEnsalada(tipo){
+  let s = '<path d="M9 32 Q9 54 32 54 Q55 54 55 32 Z" fill="#FFF7EC" ' + ST + '/>'
+    + '<path d="M10.5 41 h43" stroke="#E3D3B4" stroke-width="2.4" stroke-linecap="round"/>'
+    + '<ellipse cx="32" cy="32" rx="22" ry="8.5" fill="#66B34E" ' + ST + '/>';
+  if(tipo === 'col'){
+    s += '<path d="M14 30 q4 4 0 8 M22 28 q4 4 0 8 M30 27 q4 4 0 8 M38 28 q4 4 0 8 M46 30 q4 4 0 8" fill="none" stroke="#EFE3C0" stroke-width="2.2" stroke-linecap="round"/>'
+       + '<path d="M18 35 q4 3 0 6 M27 34 q4 3 0 6 M36 35 q4 3 0 6" fill="none" stroke="#F2B01E" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>';
+  } else {
+    s += '<circle cx="21" cy="28" r="3" fill="#E0402B" stroke="#4A2B14" stroke-width="1.5"/>'
+       + '<circle cx="42" cy="29" r="3" fill="#E0402B" stroke="#4A2B14" stroke-width="1.5"/>'
+       + '<circle cx="31" cy="34" r="2.6" fill="#E0402B" stroke="#4A2B14" stroke-width="1.5"/>'
+       + '<path d="M26 30 q3 3 0 5.5 M37 31 q-3 2.5 0 5" fill="none" stroke="#C9B8E8" stroke-width="1.8" stroke-linecap="round"/>'
+       + '<circle cx="33" cy="26.5" r="1.8" fill="#4A2B14"/><circle cx="33" cy="26.5" r="0.6" fill="#66B34E"/>';
+  }
+  return S(s);
+}
+
+/* --- Salsas (bote con color según sabor) --- */
+function iconoSalsa(c){
+  return S('<rect x="24" y="14" width="16" height="38" rx="6" fill="#FFF8EC" ' + ST + '/>'
+    + '<rect x="22" y="6" width="20" height="9.5" rx="3.5" fill="' + c + '" ' + ST + '/>'
+    + '<path d="M24 33 q4 -6 8 0 q4 6 8 0 v12.5 q0 5 -5 5 h-6 q-5 0 -5 -5 z" fill="' + c + '" stroke="#4A2B14" stroke-width="1.8" stroke-linejoin="round"/>'
+    + '<circle cx="29" cy="41" r="1.3" fill="rgba(255,255,255,.5)"/><circle cx="35" cy="45" r="1.3" fill="rgba(255,255,255,.5)"/>');
+}
+
+/* --- Bebidas --- */
+function iconoRefresco(n){
+  const y1 = [24,20,16][n], y2 = [44,46,50][n];
+  let s = '<path d="M19 ' + y1 + ' L45 ' + y1 + ' L41.5 ' + y2 + ' L22.5 ' + y2 + ' Z" fill="#EDE7DA" ' + ST + '/>'
+    + '<path d="M22 ' + (y1+4) + ' L42 ' + (y1+4) + ' L39.6 ' + (y2-2.5) + ' L24.4 ' + (y2-2.5) + ' Z" fill="#6B3A1F"/>'
+    + '<circle cx="29" cy="' + (y1+9) + '" r="1.3" fill="#C99B6A"/><circle cx="35" cy="' + (y1+13) + '" r="1.3" fill="#C99B6A"/><circle cx="31" cy="' + (y1+17) + '" r="1.2" fill="#C99B6A"/>';
+  if(n === 1) s += '<rect x="17.5" y="' + (y1-4.5) + '" width="29" height="4.5" rx="2.2" fill="#E0402B" ' + ST + '/>';
+  if(n === 2) s += '<path d="M20 ' + y1 + ' Q32 ' + (y1-6.5) + ' 44 ' + y1 + '" fill="#E0402B" ' + ST + '/>';
+  const py = y1 - (n === 2 ? 15 : 11);
+  s += '<g transform="rotate(13 36 ' + y1 + ')"><rect x="34" y="' + py + '" width="4.4" height="' + (n === 2 ? 19 : 15) + '" rx="2.2" fill="#F2B01E" ' + STT + '/>'
+     + '<rect x="34.5" y="' + (py+4) + '" width="3.4" height="2.6" fill="#E0402B"/><rect x="34.5" y="' + (py+9) + '" width="3.4" height="2.6" fill="#E0402B"/></g>';
+  return S(s);
+}
+function iconoAgua(){
+  return S('<rect x="27" y="5" width="10" height="6" rx="2" fill="#5E82B4" ' + ST + '/>'
+    + '<path d="M27 15 q-9 4 -9 14 v16 q0 7 7 7 h14 q7 0 7 -7 v-16 q0 -10 -9 -14 z" fill="#D6EAF8" ' + ST + '/>'
+    + '<rect x="20" y="29" width="24" height="12" rx="3" fill="#A9CCE3" ' + STT + '/>'
+    + '<path d="M32 31.5 q2.6 3.6 0 5.8 q-2.6 -2.2 0 -5.8 z" fill="#fff"/>'
+    + '<path d="M24 22 q1.5 -1.5 3 0 M37 24 q1.5 -1.5 3 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
+}
+function iconoZumo(){
+  let s = '<circle cx="45" cy="18" r="6.5" fill="#F59B23" ' + STT + '/><circle cx="45" cy="18" r="4.4" fill="#FBD383"/>'
+    + '<path d="M45 14 v8 M41 18 h8 M42.2 15.2 l5.6 5.6 M47.8 15.2 l-5.6 5.6" stroke="#F59B23" stroke-width="1.2"/>'
+    + '<path d="M20 20 L44 20 L40.5 52 L23.5 52 Z" fill="#EDE7DA" ' + ST + '/>'
+    + '<path d="M23.5 25 L40.5 25 L37.8 49 L26.2 49 Z" fill="#F59B23"/>'
+    + '<circle cx="29" cy="32" r="1.2" fill="#E07B12"/><circle cx="34" cy="38" r="1.2" fill="#E07B12"/><circle cx="30" cy="44" r="1.1" fill="#E07B12"/>'
+    + '<g transform="rotate(11 35 20)"><rect x="33" y="6" width="4.4" height="18" rx="2.2" fill="#3E9B4F" ' + STT + '/></g>';
+  return S(s);
+}
+function iconoBatido(){
+  return S('<g transform="rotate(16 37 22)"><rect x="35" y="5" width="4.4" height="18" rx="2.2" fill="#3E9B4F" ' + STT + '/></g>'
+    + '<path d="M23 24 q0 -7 6 -7 q2 -4 6 -2 q5 -1 6 4 q4 1 3 5 z" fill="#FFF7EC" ' + ST + '/>'
+    + '<path d="M31.5 10.5 q1.5 -4 4.5 -5" fill="none" stroke="#6B3A1F" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<circle cx="31" cy="11.5" r="3.2" fill="#E0402B" stroke="#4A2B14" stroke-width="1.6"/>'
+    + '<path d="M21 24 L43 24 L39.5 50 L24.5 50 Z" fill="#F7D9E0" ' + ST + '/>'
+    + '<path d="M24 28 L40 28 L37.6 47 L26.4 47 Z" fill="#F4A9B8"/>'
+    + '<circle cx="29" cy="36" r="1.3" fill="#E58BA0"/><circle cx="35" cy="41" r="1.3" fill="#E58BA0"/>'
+    + '<path d="M30 50 h4 v5 h5 q2.5 4.5 -1.5 4.5 h-11 q-4 0 -1.5 -4.5 h5 z" fill="#EDE7DA" ' + ST + '/>');
+}
+function iconoCafe(){
+  return S('<path d="M23 19.5 q3 -3 0 -6 q-2 -2.5 1 -5 M31 20.5 q3 -3 0 -6 q-2 -2.5 1 -5" fill="none" stroke="#bfa78a" stroke-width="2" stroke-linecap="round"/>'
+    + '<ellipse cx="30" cy="52" rx="16" ry="4" fill="#EDE7DA" ' + ST + '/>'
+    + '<path d="M42 30 q8 0 8 5.5 q0 5.5 -8 5.5" fill="none" ' + ST + '/>'
+    + '<path d="M16 26 h27 v10 q0 12 -13.5 12 Q16 48 16 36 z" fill="#FFF7EC" ' + ST + '/>'
+    + '<ellipse cx="29.5" cy="27.5" rx="11.5" ry="2.8" fill="#7A4A21" stroke="#4A2B14" stroke-width="1.6"/>');
+}
+
+/* --- Postres --- */
+function iconoCono(){
+  let s = '<path d="M20 27 L32 56 L44 27 Z" fill="#E8A33D" ' + ST + '/>'
+    + '<path d="M23.5 33.5 h17 M26 41 h12.5 M28.5 48.5 h7 M25 29 L37.5 42.5 M39 29 L27 42" stroke="#C77F22" stroke-width="1.5" fill="none"/>'
+    + '<path d="M20.5 26 h23 v1.6 q-3.1 4.6 -6.2 0 q-3.1 4.6 -6.2 0 q-3.1 4.6 -6.2 0 q-3.1 4.6 -6.2 0 z" fill="#F4A9B8" ' + STT + '/>'
+    + '<path d="M19 27 Q19 13 32 13 Q45 13 45 27 Z" fill="#F4A9B8" ' + ST + '/>'
+    + '<rect x="26" y="17" width="4" height="1.8" rx="0.9" fill="#3E9B4F" transform="rotate(-20 28 18)"/>'
+    + '<rect x="33" y="15" width="4" height="1.8" rx="0.9" fill="#F2B01E" transform="rotate(15 35 16)"/>'
+    + '<rect x="30" y="21" width="4" height="1.8" rx="0.9" fill="#E0402B" transform="rotate(-8 32 22)"/>';
+  return S(s);
+}
+function iconoSundae(){
+  return S('<path d="M39 15 l8 -4" stroke="#6B3A1F" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<rect x="37" y="14" width="10" height="6.5" rx="2.5" fill="#D9A45B" ' + STT + ' transform="rotate(24 42 17)"/>'
+    + '<circle cx="26" cy="33" r="6" fill="#F4A9B8" ' + STT + '/>'
+    + '<circle cx="38" cy="33" r="6" fill="#F4A9B8" ' + STT + '/>'
+    + '<circle cx="32" cy="37" r="6" fill="#F4A9B8" ' + STT + '/>'
+    + '<path d="M17 26 h30 v4 q0 14 -15 16 q-15 -2 -15 -16 z" fill="#EDE7DA" opacity=".55" ' + ST + '/>'
+    + '<path d="M24 25 q0 -6 5.5 -6 q1.8 -3.4 5.4 -1.7 q4.4 -.8 5.2 3.4 q3.4 .8 2.6 4.3 z" fill="#FFF7EC" ' + ST + '/>'
+    + '<path d="M32 12.5 q1.4 -3.6 4.2 -4.6" fill="none" stroke="#6B3A1F" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<circle cx="31" cy="13.5" r="3" fill="#E0402B" stroke="#4A2B14" stroke-width="1.6"/>'
+    + '<path d="M30 46 h4 v6 h6 q2.4 4.4 -1.6 4.4 h-12.8 q-4 0 -1.6 -4.4 h6 z" fill="#EDE7DA" ' + ST + '/>');
+}
+function iconoDonut(){
+  let s = '<circle cx="32" cy="34" r="17.5" fill="#E8A33D" ' + ST + '/>'
+    + '<path d="M16.4 33 a15.6 15.6 0 0 1 31.2 0 v1.6 q-3.95 4 -7.9 0 q-3.95 4 -7.9 0 q-3.95 4 -7.9 0 q-3.95 4 -7.5 0 z" fill="#F4A9B8" ' + STT + '/>'
+    + '<circle cx="32" cy="33" r="5.5" fill="#FBF3E4" ' + ST + '/>';
+  const ch = [[22,26,-20,'#3E9B4F'],[31,22,15,'#F2B01E'],[41,26,-10,'#FFFDF4'],[20,35,30,'#F2B01E'],[44,34,-25,'#E0402B'],[27,44,10,'#3E9B4F'],[38,45,-15,'#FFFDF4']];
+  ch.forEach(c => s += '<rect x="' + c[0] + '" y="' + c[1] + '" width="4" height="1.7" rx="0.85" fill="' + c[3] + '" transform="rotate(' + c[2] + ' ' + c[0] + ' ' + c[1] + ')"/>');
+  return S(s);
+}
+function iconoGalleta(){
+  let s = '<circle cx="32" cy="33" r="17" fill="#DFA45C" ' + ST + '/>';
+  [[24,26],[38,24],[32,34],[23,39],[40,37],[31,44]].forEach(p => s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.3" fill="#5B3A1E"/>');
+  [[28,29],[36,31],[26,34]].forEach(p => s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="0.9" fill="#B5761F"/>');
+  return S(s);
+}
+function iconoBrownie(){
+  return S('<path d="M18 26 L32 20 L46 26 L32 32 Z" fill="#8B5A2B" ' + ST + '/>'
+    + '<path d="M18 26 L32 32 L32 48 L18 42 Z" fill="#66401C" ' + ST + '/>'
+    + '<path d="M46 26 L32 32 L32 48 L46 42 Z" fill="#74481F" ' + ST + '/>'
+    + '<circle cx="27" cy="25" r="1.7" fill="#C9A96E"/><circle cx="36" cy="24.5" r="1.7" fill="#C9A96E"/><circle cx="32" cy="27.5" r="1.5" fill="#C9A96E"/>'
+    + '<circle cx="25" cy="35" r="1.5" fill="#A9834F"/><circle cx="29" cy="41" r="1.5" fill="#A9834F"/>'
+    + '<circle cx="39" cy="36" r="1.5" fill="#8f6a38"/><circle cx="36" cy="42" r="1.5" fill="#8f6a38"/>'
+    + '<path d="M33 34 l4 2.5 M21 31 l3 2" stroke="#4A2B14" stroke-width="1.2" stroke-linecap="round"/>');
+}
+function iconoTarta(){
+  return S('<path d="M13 46 L51 46 L44 22 L20 22 Z" fill="#F7E3B0" ' + ST + '/>'
+    + '<path d="M13.9 42.8 L50.1 42.8 L51 46 L13 46 Z" fill="#C77F22" ' + STT + '/>'
+    + '<path d="M19.5 22 h25 v1.8 q-3.1 4.2 -6.25 0 q-3.1 4.2 -6.25 0 q-3.1 4.2 -6.25 0 q-3.1 4.2 -6.25 0 z" fill="#E0402B" ' + STT + '/>'
+    + '<path d="M32 21 c-3.5 -1.5 -4.5 -4 -3 -6.5 c1 -1.8 5 -1.8 6 0 c1.5 2.5 .5 5 -3 6.5 z" fill="#E0402B" ' + STT + '/>'
+    + '<path d="M28.8 13.6 h6.4 l-3.2 3.2 z" fill="#3E9B4F"/>'
+    + '<circle cx="30.8" cy="16.8" r="0.6" fill="#FFE1DC"/><circle cx="33.6" cy="17.6" r="0.6" fill="#FFE1DC"/>');
+}
+
+/* --- Mapa de claves del menú a los generadores de icono --- */
+const ICONS = {
+  burger:       ()=>iconoBurger({}),
+  burgerCheese: ()=>iconoBurger({queso:1}),
+  burgerDouble: ()=>iconoBurger({doble:1}),
+  burgerChicken:()=>iconoBurger({pollo:1}),
+  burgerBBQ:    ()=>iconoBurger({bbq:1}),
+  burgerVeg:    ()=>iconoBurger({veg:1}),
+
+  pizza:      ()=>iconoPizza('pepperoni'),
+  pizzaMarg:  ()=>iconoPizza('margarita'),
+  pizzaQuesos:()=>iconoPizza('4quesos'),
+  pizzaBBQ:   ()=>iconoPizza('barbacoa'),
+  pizzaCarb:  ()=>iconoPizza('carbonara'),
+  pizzaPep:   ()=>iconoPizza('pepperoni'),
+  pizzaMini:  ()=>iconoPizza('infantil'),
+
+  kebab:     ()=>wrap({}),
+  kebabMix:  ()=>wrap({relleno:'#A0562A',palillo:1}),
+  durum:     ()=>wrap({relleno:'#E8A33D'}),
+  platoKebab:()=>iconoKebab(),
+
+  wings:iconoAlitas,
+  nuggets:iconoNuggets,
+  rings:iconoAros,
+  chickenFried:iconoChicken,
+  cheeseSticks:iconoPalitos,
+
+  fries:   ()=>iconoPatatas({}),
+  friesBig:()=>iconoPatatas({grande:1}),
+  bravas:  ()=>iconoPatatas({bravas:1}),
+  salad:   ()=>iconoEnsalada('mixta'),
+  coleslaw:()=>iconoEnsalada('col'),
+
+  sauce:       ()=>iconoSalsa('#E0402B'),
+  sauceRed:    ()=>iconoSalsa('#E0402B'),
+  sauceBrown:  ()=>iconoSalsa('#7A3B12'),
+  sauceCheddar:()=>iconoSalsa('#F2A61E'),
+  sauceWhite:  ()=>iconoSalsa('#F7F1E2'),
+  sauceYellow: ()=>iconoSalsa('#EBD14A'),
+  sauceHot:    ()=>iconoSalsa('#C0392B'),
+
+  cup: ()=>iconoRefresco(1),
+  cupS:()=>iconoRefresco(0),
+  cupM:()=>iconoRefresco(1),
+  cupL:()=>iconoRefresco(2),
+  water:iconoAgua,
+  juice:iconoZumo,
+  shake:iconoBatido,
+  coffee:iconoCafe,
+
+  cone:iconoCono,
+  sundae:iconoSundae,
+  donut:iconoDonut,
+  cookie:iconoGalleta,
+  brownie:iconoBrownie,
+  cheesecake:iconoTarta
+};
+function icono(nombre){ const f = ICONS[nombre]; return f?f():ICONS.burger(); }
+function barcodeSVG(){
+  const ws = [3,1,2,1,1,3,1,2,4,1,1,2,1,3,2,1,4,1,2,1,1,3,2,1,2,1];
+  let x = 4, s = '';
+  for(const w of ws){ s += '<rect x="' + x + '" y="0" width="' + w + '" height="28" fill="#2b2620"/>'; x += w + 1.7; }
+  return '<svg width="' + (x+3) + '" height="28" viewBox="0 0 ' + (x+3) + ' 28" aria-hidden="true">' + s + '</svg>';
+}
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const estado = {
+  cat:'burger',
+  cesta:{},      // id -> cantidad
+  bandeja:{},    // idDenominacion -> cantidad
+  aciertos:0,
+  modo:'comanda',  // 'libre' | 'comanda'
+  comanda:null,    // {personas, lineas:[{id,cantidad}]}
+  inicioPedido:null, // Date.now() al añadir el primer producto del pedido actual
+  huboError:false,   // true si en este pedido ha fallado algún cálculo del pago
+  _ultimoHOF:null
+};
+
+function precio(item){ return item.p; }
+function eur(c){ return (c/100).toFixed(2).replace('.',',')+' €'; }
+function totalPedido(){
+  return Object.entries(estado.cesta)
+    .reduce((s,[id,q])=> s + precio(MENU.find(m=>m.id===id))*q, 0);
+}
+function totalBandeja(){
+  let t=0;
+  TODAS_DENOMS.forEach(d=> t += (estado.bandeja[d.id]||0)*d.v);
+  return t;
+}
+function piezasBandeja(){
+  return Object.values(estado.bandeja).reduce((s,n)=>s+n,0);
+}
+function combinacionMinima(totalCents){
+  let resto = totalCents; const usados=[];
+  VALORES_DESC.forEach(v=>{
+    const n = Math.floor(resto/v);
+    if(n>0){ usados.push({v,n}); resto -= n*v; }
+  });
+  return usados;
+}
+function piezasEnLista(lista){ return lista.reduce((s,x)=>s+x.n,0); }
+
+/* =========================================================
+   MODO COMANDA — generación y comprobación del pedido
+   ========================================================= */
+function barajar(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function elegirProductos(catId, n){
+  return barajar(MENU.filter(m=>m.c===catId)).slice(0, Math.max(1,n));
+}
+function repartir(total, n){
+  n = Math.max(1, Math.min(n, total));
+  const partes = Array(n).fill(1);
+  let resto = total - n;
+  while(resto>0){ partes[Math.floor(Math.random()*n)]++; resto--; }
+  return partes;
+}
+function generarComanda(){
+  const personas = 2 + Math.floor(Math.random()*3); // 2..4
+  const lineas = [];
+  const anadirLinea = (prod,q)=>{ if(prod && q>0) lineas.push({id:prod.id, cantidad:q}); };
+
+  // Hamburguesas: mínimo 2 unidades, repartidas en 1-3 tipos
+  const totalBurger = Math.random()<0.35 ? 3 : 2;
+  const tiposBurger = totalBurger===2 ? (Math.random()<0.5?1:2) : (Math.random()<0.25?1:(Math.random()<0.65?2:3));
+  const burgers = elegirProductos('burger', tiposBurger);
+  repartir(totalBurger, burgers.length).forEach((q,i)=>anadirLinea(burgers[i],q));
+
+  // Bebidas: siempre, ~1 por persona repartida en 1-3 tipos
+  const bebidas = elegirProductos('bebida', Math.min(3, 1+Math.floor(Math.random()*2)));
+  repartir(personas, bebidas.length).forEach((q,i)=>anadirLinea(bebidas[i],q));
+
+  // Acompañar: siempre presente
+  const totalAcomp = 1 + Math.floor(Math.random()*Math.min(3,personas));
+  const acomp = elegirProductos('acomp', Math.min(2, 1+(Math.random()<0.4?1:0)));
+  repartir(totalAcomp, acomp.length).forEach((q,i)=>anadirLinea(acomp[i],q));
+
+  // Postre: siempre presente
+  const totalPostre = 1 + Math.floor(Math.random()*Math.min(3,personas));
+  const postres = elegirProductos('postre', Math.min(2, 1+(Math.random()<0.35?1:0)));
+  repartir(totalPostre, postres.length).forEach((q,i)=>anadirLinea(postres[i],q));
+
+  // Opcionales: no siempre aparecen todas las categorías
+  [{cat:'pizza',prob:.4},{cat:'turco',prob:.35},{cat:'comple',prob:.35},{cat:'salsa',prob:.3}].forEach(o=>{
+    if(lineas.length>=8 || Math.random()>=o.prob) return;
+    const nTipos = o.cat==='salsa' ? 1 : (1+(Math.random()<0.3?1:0));
+    const prods = elegirProductos(o.cat, nTipos);
+    const totalU = o.cat==='salsa' ? prods.length : Math.max(prods.length, 1+Math.floor(Math.random()*2));
+    repartir(totalU, prods.length).forEach((q,i)=>anadirLinea(prods[i],q));
+  });
+
+  return { personas, lineas };
+}
+function estadoComanda(){
+  if(!estado.comanda) return null;
+  const objetivo = {};
+  let unidadesTotal=0, unidadesHechas=0, exacto=true;
+  estado.comanda.lineas.forEach(l=>{ objetivo[l.id]=l.cantidad; unidadesTotal+=l.cantidad; });
+  estado.comanda.lineas.forEach(l=>{
+    const q = estado.cesta[l.id]||0;
+    unidadesHechas += Math.min(q, l.cantidad);
+    if(q!==l.cantidad) exacto=false;
+  });
+  let hayExtra=false;
+  Object.keys(estado.cesta).forEach(id=>{
+    if((estado.cesta[id]||0)>0 && !(id in objetivo)){ hayExtra=true; exacto=false; }
+  });
+  return { unidadesTotal, unidadesHechas, exacto, hayExtra };
+}
+function pintarComanda(){
+  if(estado.modo!=='comanda' || !estado.comanda) return;
+  const info = estadoComanda();
+  document.getElementById('comandaBadge').textContent = `${info.unidadesHechas}/${info.unidadesTotal}`;
+  document.getElementById('pedidoBtn').classList.toggle('completa', info.exacto);
+  document.getElementById('comandaPersonas').textContent = `Pedido para ${estado.comanda.personas} personas`;
+
+  document.getElementById('comandaLineas').innerHTML = estado.comanda.lineas.map(l=>{
+    const m = MENU.find(x=>x.id===l.id), q = estado.cesta[l.id]||0;
+    const clase = q===l.cantidad ? 'hecho' : (q>l.cantidad ? 'exceso' : (q>0 ? 'parcial' : 'pendiente'));
+    const marca = q===l.cantidad ? '✓' : (q>l.cantidad ? '!' : '');
+    return `<div class="cl-linea ${clase}">
+      <span class="cl-check">${marca}</span>
+      <span class="cl-art">${icono(m.i)}</span>
+      <span class="cl-nom"><span class="cl-tache"></span>${m.n}</span>
+      <span class="cl-cant">${q}/${l.cantidad}</span>
+    </div>`;
+  }).join('');
+
+  const objetivoIds = new Set(estado.comanda.lineas.map(l=>l.id));
+  const extras = Object.keys(estado.cesta).filter(id=>(estado.cesta[id]||0)>0 && !objetivoIds.has(id));
+  const caja = document.getElementById('comandaExtras');
+  if(extras.length){
+    caja.hidden = false;
+    caja.innerHTML = '<div class="cl-tit-extra">⚠️ Esto no estaba en el pedido:</div>' + extras.map(id=>{
+      const m = MENU.find(x=>x.id===id);
+      return `<div class="cl-linea exceso"><span class="cl-check">!</span><span class="cl-art">${icono(m.i)}</span><span class="cl-nom">${m.n}</span><span class="cl-cant">${estado.cesta[id]}</span></div>`;
+    }).join('');
+  } else { caja.hidden = true; caja.innerHTML=''; }
+
+  document.getElementById('cuenta').textContent = info.exacto
+    ? '¡Comanda completa! Ya puedes cobrar'
+    : `Comanda: ${info.unidadesHechas}/${info.unidadesTotal} unidades`;
+  const unidadesCesta = Object.values(estado.cesta).reduce((s,q)=>s+q,0);
+  document.getElementById('btnPagar').disabled = unidadesCesta===0 || !info.exacto;
+}
+function abrirComanda(){
+  reproducir('tap');
+  document.getElementById('comandaSheet').classList.add('on');
+  document.getElementById('comandaBg').classList.add('on');
+}
+function cerrarComanda(){
+  document.getElementById('comandaSheet').classList.remove('on');
+  document.getElementById('comandaBg').classList.remove('on');
+}
+function mostrarComandaInicial(){
+  reproducir('correcto');
+  document.getElementById('comandaSheet').classList.add('on');
+  document.getElementById('comandaBg').classList.add('on');
+  setTimeout(recogerComandaInicial, 2400);
+}
+function recogerComandaInicial(){
+  const sheet = document.getElementById('comandaSheet');
+  const bg = document.getElementById('comandaBg');
+  const tab = document.getElementById('pedidoBtn');
+  sheet.classList.add('recogiendo');
+  bg.classList.remove('on');
+  setTimeout(()=>{
+    sheet.classList.remove('on','recogiendo');
+    tab.classList.add('pop');
+    setTimeout(()=>tab.classList.remove('pop'), 420);
+  }, 600);
+}
+function mostrarSelectorModo(){
+  estado.modo = null; estado.comanda = null;
+  cerrarComanda();
+  document.getElementById('pedidoBtn').hidden = true;
+  document.getElementById('capaModo').classList.add('on');
+}
+function elegirModo(m){
+  estado.modo = m;
+  estado.cesta = {}; estado.bandeja = {};
+  estado.inicioPedido = null; estado.huboError = false;
+  document.getElementById('capaModo').classList.remove('on');
+  if(m==='comanda'){
+    estado.comanda = generarComanda();
+    document.getElementById('pedidoBtn').hidden = false;
+    pintarProductos(); pintarCesta();
+    mostrarComandaInicial();
+  } else {
+    reproducir('tap');
+    estado.comanda = null;
+    document.getElementById('pedidoBtn').hidden = true;
+    pintarProductos(); pintarCesta();
+  }
+}
+
+/* =========================================================
+   RENDER MENÚ
+   ========================================================= */
+function pintarTabs(){
+  document.getElementById('tabs').innerHTML = CATS.map(c=>
+    `<button class="tab ${c.id===estado.cat?'on':''}" onclick="setCat('${c.id}')">
+       ${icono(c.ico)}<span>${c.nom}</span></button>`).join('');
+}
+function pintarProductos(){
+  const cat = CATS.find(c=>c.id===estado.cat);
+  const items = MENU.filter(m=>m.c===estado.cat);
+  const nota = estado.cat==='salsa'
+    ? '<div class="nota">Cada salsa se cobra aparte, como en el restaurante.</div>' : '';
+  document.getElementById('scroll').innerHTML =
+    `<div class="seccion-tit">${cat.nom}</div>${nota}<div class="grid">` +
+    items.map(m=>{
+      const q = estado.cesta[m.id]||0;
+      return `<div class="card" onclick="anadir('${m.id}')">
+        <span class="art">${icono(m.i)}</span>
+        <span class="nom">${m.n}</span>
+        <span class="pre">${eur(precio(m))}</span>
+        ${q>0?`<span class="dctrl">
+          <button onclick="event.stopPropagation();cambiar('${m.id}',-1)" aria-label="Quitar uno de ${m.n}">−</button>
+          <span class="n">${q}</span>
+          <button onclick="event.stopPropagation();cambiar('${m.id}',1)" aria-label="Añadir uno de ${m.n}">+</button>
+        </span>`:''}
+      </div>`;
+    }).join('') + '</div>';
+}
+function setCat(id){ reproducir('tap'); estado.cat=id; pintarTabs(); pintarProductos(); document.getElementById('scroll').scrollTop=0; }
+
+function anadir(id){
+  reproducir('tap');
+  if(estado.inicioPedido===null) estado.inicioPedido = Date.now();
+  estado.cesta[id] = (estado.cesta[id]||0)+1;
+  pintarProductos(); pintarCesta();
+}
+function cambiar(id,d){
+  reproducir('tap');
+  estado.cesta[id] = (estado.cesta[id]||0)+d;
+  if(estado.cesta[id]<=0) delete estado.cesta[id];
+  pintarProductos(); pintarCesta();
+}
+
+function pintarCesta(){
+  const ids = Object.keys(estado.cesta);
+  const unidades = ids.reduce((s,id)=>s+estado.cesta[id],0);
+  const t = totalPedido();
+  if(estado.modo!=='comanda'){
+    document.getElementById('cuenta').textContent =
+      unidades ? `${unidades} producto${unidades>1?'s':''} en la bandeja` : 'Bandeja vacía';
+    document.getElementById('btnPagar').disabled = unidades===0;
+  }
+  document.getElementById('totalBarra').textContent = eur(t);
+  document.getElementById('totalSheet').textContent = eur(t);
+  document.getElementById('totalPago').textContent = eur(t);
+
+  document.getElementById('lineas').innerHTML = ids.length
+    ? ids.map(id=>{
+        const m = MENU.find(x=>x.id===id), q = estado.cesta[id];
+        return `<div class="linea">
+          <span class="art">${icono(m.i)}</span>
+          <span class="t"><b>${m.n}</b><span>${q} × ${eur(precio(m))}</span></span>
+          <span class="l-imp">${eur(precio(m)*q)}</span></div>`;
+      }).join('')
+    : '<div class="vacio">Todavía no has elegido nada.<br>Toca los productos del menú para añadirlos.</div>';
+
+  if(estado.modo==='comanda') pintarComanda();
+}
+
+/* =========================================================
+   FLUJO DE PAGO EN DOS PASOS
+   1) Pagar (barra) -> resumen del pedido
+   2) Pagar (resumen) -> selector de monedas y billetes
+   ========================================================= */
+function abrirResumen(){
+  if(!Object.keys(estado.cesta).length) return;
+  reproducir('correcto');
+  cerrarComanda();
+  pintarCesta();
+  document.getElementById('sheet').classList.add('on');
+  document.getElementById('sheetBg').classList.add('on');
+}
+function cerrarSheet(){
+  document.getElementById('sheet').classList.remove('on');
+  document.getElementById('sheetBg').classList.remove('on');
+}
+function abrirDinero(){
+  reproducir('correcto');
+  estado.bandeja={};
+  pintarDinero();
+  cerrarSheet();
+  document.getElementById('pago').classList.add('on');
+}
+function cerrarDinero(){
+  reproducir('tap');
+  document.getElementById('pago').classList.remove('on');
+  document.getElementById('sheet').classList.add('on');
+  document.getElementById('sheetBg').classList.add('on');
+}
+
+/* =========================================================
+   PANTALLA DE PAGO — MONEDAS Y BILLETES
+   ========================================================= */
+function monedaSVG(m){
+  const id = 'gm' + m.v, r = m.r;
+  let rellenoAnillo, borde, centro = null, colorTxt;
+  if(m.tipo === 'cobre'){ rellenoAnillo = 'url(#' + id + ')'; borde = '#7E4E22'; colorTxt = '#6b3d16'; }
+  else if(m.tipo === 'oro'){ rellenoAnillo = 'url(#' + id + ')'; borde = '#9C7420'; colorTxt = '#7a5b12'; }
+  else {
+    const plata = 'url(#' + id + 'p)', oro = 'url(#' + id + 'o)';
+    if(m.tipo === 'bimetal1'){ rellenoAnillo = plata; centro = oro; borde = '#6f747c'; colorTxt = '#7a5b12'; }
+    else { rellenoAnillo = oro; centro = plata; borde = '#9C7420'; colorTxt = '#444c55'; }
+  }
+  const defs = '<radialGradient id="' + id + '" cx="35%" cy="30%" r="80%">'
+    + '<stop offset="0%" stop-color="' + (m.tipo==='cobre' ? '#E7A96E' : m.tipo==='oro' ? '#F6D97E' : '#E3E7EC') + '"/>'
+    + '<stop offset="68%" stop-color="' + (m.tipo==='cobre' ? '#C08349' : m.tipo==='oro' ? '#E5AE43' : '#B9BEC6') + '"/>'
+    + '<stop offset="100%" stop-color="' + (m.tipo==='cobre' ? '#A96B33' : m.tipo==='oro' ? '#CE9430' : '#9aa1ab') + '"/></radialGradient>'
+    + '<radialGradient id="' + id + 'o" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#F6D97E"/><stop offset="70%" stop-color="#E5AE43"/><stop offset="100%" stop-color="#CE9430"/></radialGradient>'
+    + '<radialGradient id="' + id + 'p" cx="35%" cy="30%" r="80%"><stop offset="0%" stop-color="#E3E7EC"/><stop offset="70%" stop-color="#B9BEC6"/><stop offset="100%" stop-color="#9aa1ab"/></radialGradient>';
+  let s = '<defs>' + defs + '</defs>'
+    + '<circle cx="32" cy="32" r="' + r + '" fill="' + rellenoAnillo + '" stroke="' + borde + '" stroke-width="2"/>';
+  if(centro) s += '<circle cx="32" cy="32" r="' + (r - 6.5) + '" fill="' + centro + '" stroke="' + borde + '" stroke-width="1.6"/>';
+  s += '<circle cx="32" cy="32" r="' + (r - 2.4) + '" fill="none" stroke="rgba(60,30,0,.22)" stroke-width="1"/>';
+  for(let i = 0; i < 12; i++){
+    const a = i * Math.PI / 6, rr = centro ? (r - 3.4) : (r - 4.2);
+    s += '<circle cx="' + (32 + Math.cos(a) * rr).toFixed(1) + '" cy="' + (32 + Math.sin(a) * rr).toFixed(1) + '" r="0.95" fill="' + borde + '" opacity=".65"/>';
+  }
+  const num = m.v >= 100 ? m.v / 100 : m.v, uni = m.v >= 100 ? '€' : 'c';
+  const fs = num >= 50 ? r * .6 : r * .78;
+  s += '<text x="32" y="' + (32 + fs * .32) + '" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="' + fs + '" fill="' + colorTxt + '">' + num + '</text>'
+     + '<text x="32" y="' + (32 + fs * .32 + fs * .62) + '" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="' + (fs * .48) + '" fill="' + colorTxt + '">' + uni + '</text>';
+  return S(s);
+}
+function billeteSVG(b){
+  const v = b.v / 100;
+  let s = '<rect x="4" y="19" width="56" height="26" rx="2.5" fill="' + b.base + '" ' + ST + '/>'
+    + '<rect x="7.5" y="22.5" width="49" height="19" rx="1.2" fill="' + b.claro + '"/>'
+    + '<rect x="7.5" y="22.5" width="12.5" height="19" rx="1.2" fill="' + b.base + '"/>'
+    + '<rect x="20.6" y="22.5" width="1.3" height="19" fill="' + b.oscuro + '" opacity=".4"/>'
+    + '<text x="13.7" y="35" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="12.5" fill="#211c19">' + v + '</text>'
+    + '<text x="13.7" y="39.8" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="700" font-size="3.4" letter-spacing="1.4" fill="#211c19" opacity=".7">EUROS</text>'
+    + '<path d="M25 38.5 Q29 26.5 33 38.5 M33 38.5 Q37 23.5 41 38.5 M41 38.5 Q45 28.5 49 38.5" fill="none" stroke="' + b.oscuro + '" stroke-width="2" stroke-linecap="round"/>'
+    + '<path d="M24.5 38.5 L49.5 38.5" stroke="' + b.oscuro + '" stroke-width="1.4"/>'
+    + '<text x="53.4" y="27.8" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="7" fill="' + b.oscuro + '">€</text>'
+    + '<circle cx="51.6" cy="37.4" r="2.4" fill="none" stroke="' + b.oscuro + '" stroke-width="1.2" stroke-dasharray="1.4 1.2"/>';
+  for(let i = 0; i < 5; i++) s += '<circle cx="' + (27.5 + i * 3.4) + '" cy="24.3" r="0.85" fill="#FFFDF4" opacity=".85"/>';
+  return S(s);
+}
+function pintarDinero(){
+  document.getElementById('gridMonedas').innerHTML = MONEDAS.map(m=>tarjetaDinero(m, monedaSVG(m))).join('');
+  document.getElementById('gridBilletes').innerHTML = BILLETES.map(b=>tarjetaDinero(b, billeteSVG(b))).join('');
+}
+function tarjetaDinero(d, svg){
+  const q = estado.bandeja[d.id]||0;
+  return `<div class="dcard ${q?'sel':''}" id="d-${d.id}" onclick="dinero('${d.id}',1)">
+    <span class="pieza">${svg}</span>
+    <span class="dctrl">
+      <button onclick="event.stopPropagation();dinero('${d.id}',-1)" ${q?'':'disabled'} aria-label="Quitar ${d.lab}">−</button>
+      <span class="n ${q?'':'z'}">${q}</span>
+      <button onclick="event.stopPropagation();dinero('${d.id}',1)" aria-label="Añadir ${d.lab}">+</button>
+    </span>
+  </div>`;
+}
+function dinero(id,d){
+  reproducir('tap');
+  const n = (estado.bandeja[id]||0)+d;
+  if(n<0) return;
+  if(n===0) delete estado.bandeja[id]; else estado.bandeja[id]=n;
+  pintarDinero();
+}
+function vaciarBandeja(){ reproducir('tap'); estado.bandeja={}; pintarDinero(); }
+
+/* =========================================================
+   COMPROBACIÓN
+   ========================================================= */
+function comprobarPago(){
+  const debe = totalPedido();
+  const pone = totalBandeja();
+  if(pone===0){
+    reproducir('error'); vibrar([30,40,30]);
+    modal('ko','🪙','Todavía no hay dinero','Añade billetes y monedas en la bandeja antes de pagar.',
+      [{t:'Seguir pagando',c:'btn-ghost',f:cerrarModal}]);
+    return;
+  }
+  if(pone===debe){
+    const minimo = combinacionMinima(debe);
+    const piezasMin = piezasEnLista(minimo);
+    const piezasUsadas = piezasBandeja();
+    const esMinimo = piezasUsadas === piezasMin;
+    const tiempoSeg = estado.inicioPedido ? Math.round((Date.now()-estado.inicioPedido)/1000) : null;
+    const cumpleHOF = !estado.huboError && esMinimo && tiempoSeg!==null;
+
+    confeti(esMinimo);
+    mostrarTicket({
+      items: Object.entries(estado.cesta).map(([id,q])=>{
+        const m = MENU.find(x=>x.id===id);
+        return {n:m.n, q, sub:precio(m)*q};
+      }),
+      total: debe,
+      pagadoCon: TODAS_DENOMS.filter(d=>estado.bandeja[d.id]>0)
+        .map(d=>({n:estado.bandeja[d.id], lab:d.lab, v:d.v})),
+      esMinimo, minimo, piezasUsadas, piezasMin
+    });
+    reproducir(esMinimo?'victoria':'completado', 950);
+
+    if(cumpleHOF){
+      estado._ultimoHOF = { modo: estado.modo, tiempo: tiempoSeg, total: debe };
+      setTimeout(()=>abrirHOF(tiempoSeg), 1500);
+    }
+    estado.inicioPedido = null; estado.huboError = false;
+  } else if(pone>debe){
+    reproducir('error'); vibrar([30,40,30]);
+    estado.huboError = true;
+    shake();
+    modal('ko','↑',`Incorrecto. Sobran ${eur(pone-debe)}`,
+      `Has puesto de más. Quita dinero de la bandeja e inténtalo otra vez.`,
+      [{t:'Volver a intentarlo',c:'btn-pri',f:cerrarModal}]);
+  } else {
+    reproducir('error'); vibrar([30,40,30]);
+    estado.huboError = true;
+    shake();
+    modal('ko','↓',`Incorrecto. Faltan ${eur(debe-pone)}`,
+      `Necesitas añadir más dinero para llegar al total exacto.`,
+      [{t:'Volver a intentarlo',c:'btn-pri',f:cerrarModal}]);
+  }
+}
+
+/* =========================================================
+   TICKET — construcción y animación de impresión
+   ========================================================= */
+function construirTicket(d){
+  const ahora = new Date();
+  const fecha = ahora.toLocaleDateString('es-ES');
+  const hora = ahora.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+  const pedidoNum = 'SG-' + (Math.floor(Math.random()*90000)+10000);
+
+  let html = `
+    <div class="t-cab">
+      <div class="t-logo">SIUROT &amp; GO</div>
+      <div class="t-sub">Ticket de compra</div>
+      <div class="t-fecha">${fecha} · ${hora}</div>
+      <div class="t-pedido">Pedido ${pedidoNum}</div>
+    </div>
+    <div class="t-linea"></div>`;
+
+  html += d.items.map(it=>
+    `<div class="t-fila"><span>${it.q}× ${it.n}</span><span>${eur(it.sub)}</span></div>`
+  ).join('');
+
+  html += `<div class="t-linea"></div>
+    <div class="t-total"><span>TOTAL</span><span>${eur(d.total)}</span></div>
+    <div class="t-linea"></div>
+    <div class="t-tit">Pagado con</div>`;
+
+  html += d.pagadoCon.map(p=>
+    `<div class="t-fila"><span>${p.n} × ${p.lab}</span><span>${eur(p.n*p.v)}</span></div>`
+  ).join('');
+
+  html += `<div class="t-linea"></div>
+    <div class="t-fila"><span>Piezas utilizadas</span><span>${d.piezasUsadas}</span></div>`;
+
+  if(d.esMinimo){
+    html += `<div class="t-badge ok">🏆 ¡Combinación mínima! No se podía pagar con menos monedas ni billetes.</div>`;
+  } else {
+    const detalle = d.minimo.map(x=>`${x.n}×${etiquetaValor(x.v)}`).join(' · ');
+    html += `<div class="t-badge tip">💡 Con solo <b>${d.piezasMin}</b> piezas habría bastado: ${detalle}</div>`;
+  }
+
+  html += `<div class="t-linea"></div>
+    <div class="t-gracias">¡Gracias por tu pedido!</div>
+    <div class="t-barcode">${barcodeSVG()}</div>`;
+
+  return html;
+}
+function mostrarTicket(datos){
+  document.getElementById('pago').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+  document.getElementById('sheetBg').classList.remove('on');
+
+  const wrap = document.getElementById('ticketWrap');
+  const papel = document.getElementById('papel');
+  const contenido = document.getElementById('ticketContenido');
+  wrap.style.maxHeight='0px';
+  papel.classList.remove('imprimiendo');
+  contenido.innerHTML = construirTicket(datos);
+  document.getElementById('recibo').classList.add('on');
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      papel.classList.add('imprimiendo');
+      wrap.style.maxHeight = papel.scrollHeight + 'px';
+    });
+  });
+}
+function nuevoPedido(){
+  estado.cesta={}; estado.bandeja={};
+  estado.inicioPedido=null; estado.huboError=false;
+  cerrarModal();
+  document.getElementById('pago').classList.remove('on');
+  document.getElementById('recibo').classList.remove('on');
+  document.getElementById('ticketWrap').style.maxHeight='0px';
+  document.getElementById('papel').classList.remove('imprimiendo');
+  cerrarSheet();
+  pintarProductos(); pintarCesta(); pintarDinero();
+  document.getElementById('scroll').scrollTop=0;
+  mostrarSelectorModo();
+}
+function pedirVaciar(){
+  reproducir('tap');
+  modal('ko','🗑','¿Vaciar la bandeja?','Se quitarán todos los productos de tu pedido.',
+    [{t:'Sí, vaciar',c:'btn-pri',f:()=>{estado.cesta={};estado.inicioPedido=null;estado.huboError=false;pintarProductos();pintarCesta();cerrarSheet();cerrarModal();}},
+     {t:'No, seguir pidiendo',c:'btn-ghost',f:cerrarModal}]);
+}
+
+/* =========================================================
+   MODAL PROPIO (sin alert/confirm)
+   ========================================================= */
+let accionesModal=[];
+function modal(tipo, sello, titulo, texto, acciones){
+  const m = document.getElementById('modal');
+  m.className = 'modal '+tipo;
+  document.getElementById('modalSello').textContent = sello;
+  document.getElementById('modalTit').textContent = titulo;
+  document.getElementById('modalTxt').innerHTML = texto;
+  accionesModal = acciones;
+  document.getElementById('modalAcc').innerHTML =
+    acciones.map((a,i)=>`<button class="btn ${a.c}" onclick="accionesModal[${i}].f()">${a.t}</button>`).join('');
+  document.getElementById('modalBg').classList.add('on');
+}
+function cerrarModal(){ document.getElementById('modalBg').classList.remove('on'); }
+
+function shake(){
+  const k = document.getElementById('kiosko');
+  k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake');
+}
+
+function confeti(dorado){
+  const cols = dorado
+    ? ['#F2B01E','#FFD966','#E0402B','#FBF3E4','#3E9B4F']
+    : ['#E0402B','#F2B01E','#3E9B4F','#FBF3E4','#3D7BB5'];
+  const cantidad = dorado?46:30;
+  const cap=document.createElement('div'); cap.className='confeti';
+  for(let i=0;i<cantidad;i++){
+    const p=document.createElement('i');
+    p.style.left=Math.random()*100+'%';
+    p.style.background=cols[i%cols.length];
+    p.style.animationDuration=(1.4+Math.random()*1.3)+'s';
+    p.style.animationDelay=(Math.random()*.35)+'s';
+    cap.appendChild(p);
+  }
+  document.getElementById('kiosko').appendChild(cap);
+  setTimeout(()=>cap.remove(),3200);
+}
+
+/* =========================================================
+   MEJORES EMPLEADOS (Hall of Fame) — Google Sheets, mismo patrón
+   que tus otros juegos (Tangram, Fuentes históricas...).
+
+   Ajustado a las columnas de tu hoja:
+   Fecha | Nombre | Apellidos | Tiempo (s) | Puntuación
+   ("Puntuación" = importe del pedido pagado, en euros; dímelo si
+   prefieres que sea otra cosa y lo cambio).
+
+   1) En tu Apps Script, añade (o combina con lo que ya tengas)
+      estas dos funciones. Uso la hoja activa (la primera pestaña);
+      si tus otros juegos usan pestañas distintas, cambia
+      getActiveSheet() por getSheetByName('NombreDeLaPestaña'):
+
+        function doPost(e){
+          const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+          const d = JSON.parse(e.postData.contents);
+          sheet.appendRow([new Date(), d.nombre, d.apellidos, d.tiempo, d.puntuacion]);
+          return ContentService.createTextOutput('OK');
+        }
+
+        function doGet(e){
+          const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+          const filas = sheet.getDataRange().getValues().slice(1);
+          const datos = filas
+            .filter(f=>f[1])
+            .map(f=>({nombre:f[1], apellidos:f[2], tiempo:f[3], puntuacion:f[4]}))
+            .sort((a,b)=>a.tiempo-b.tiempo)
+            .slice(0,10);
+          return ContentService.createTextOutput(JSON.stringify(datos))
+            .setMimeType(ContentService.MimeType.JSON);
+        }
+
+   2) Implementar > Nueva implementación > Aplicación web (acceso:
+      cualquier usuario) — OJO: si ya tenías una implementación y solo
+      editaste el código, tienes que crear una implementación NUEVA
+      (o "Gestionar implementaciones > Editar > Nueva versión"); si no,
+      seguirá ejecutando el código antiguo aunque cambies el archivo.
+      Copia la URL resultante y pégala abajo.
+   ========================================================= */
+const HOF_URL = 'https://script.google.com/macros/s/AKfycbxYNz7wXhyUFzbEMoS1023ubcqPYrs1FDnlfAw8mFzd2JPIh52FZedik_oZNGkP4LaE/exec';
+
+function formatoTiempo(s){
+  const m = Math.floor(s/60), r = s%60;
+  return m>0 ? `${m} min ${r}s` : `${r}s`;
+}
+function abrirHOF(tiempoSeg){
+  document.getElementById('hofTiempo').textContent = formatoTiempo(tiempoSeg);
+  document.getElementById('hofNombre').value = localStorage.getItem('siurotgo_nombre') || '';
+  document.getElementById('hofApellidos').value = localStorage.getItem('siurotgo_apellidos') || '';
+  document.getElementById('hofBg').classList.add('on');
+  setTimeout(()=>document.getElementById('hofNombre').focus(), 200);
+}
+function cerrarHOF(){ document.getElementById('hofBg').classList.remove('on'); }
+function guardarHOF(){
+  const nombre = (document.getElementById('hofNombre').value||'').trim().slice(0,24);
+  const apellidos = (document.getElementById('hofApellidos').value||'').trim().slice(0,40);
+  if(!nombre) return;
+  localStorage.setItem('siurotgo_nombre', nombre);
+  localStorage.setItem('siurotgo_apellidos', apellidos);
+  reproducir('tap');
+  const datos = estado._ultimoHOF;
+  if(datos && HOF_URL && !HOF_URL.includes('PEGA_AQUI')){
+    fetch(HOF_URL, {
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'text/plain'},
+      body: JSON.stringify({ nombre, apellidos, tiempo:datos.tiempo, puntuacion:(datos.total/100) })
+    }).catch(()=>{});
+  }
+  cerrarHOF();
+}
+function abrirRanking(){
+  reproducir('tap');
+  document.getElementById('rankingSheet').classList.add('on');
+  document.getElementById('rankingBg').classList.add('on');
+  cargarRanking();
+}
+function cerrarRanking(){
+  document.getElementById('rankingSheet').classList.remove('on');
+  document.getElementById('rankingBg').classList.remove('on');
+}
+function cargarRanking(){
+  const cont = document.getElementById('rankingLista');
+  if(!HOF_URL || HOF_URL.includes('PEGA_AQUI')){
+    cont.innerHTML = '<div class="vacio">El tablón todavía no está conectado.</div>';
+    return;
+  }
+  cont.innerHTML = '<div class="vacio">Cargando…</div>';
+  fetch(HOF_URL).then(r=>r.json()).then(datos=>{
+    cont.innerHTML = (datos && datos.length) ? datos.map((d,i)=>`
+      <div class="linea">
+        <span class="rk-pos">${i+1}</span>
+        <span class="t"><b>${d.nombre}${d.apellidos?' '+d.apellidos:''}</b><span>${formatoTiempo(d.tiempo)} · ${(+d.puntuacion).toFixed(2).replace('.',',')} €</span></span>
+      </div>`).join('') : '<div class="vacio">Todavía no hay nadie en el tablón. ¡Sé el primero!</div>';
+  }).catch(()=>{ cont.innerHTML = '<div class="vacio">No se ha podido cargar el tablón.</div>'; });
+}
+
+/* ---------- ARRANQUE ---------- */
+pintarTabs(); pintarProductos(); pintarCesta(); pintarDinero();
+mostrarSelectorModo();
+</script>
+</body>
+</html>
