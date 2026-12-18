@@ -1738,14 +1738,14 @@ function confeti(dorado){
       getActiveSheet() por getSheetByName('NombreDeLaPestaña'):
 
         function doPost(e){
-          const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+          const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Siurot_&_Go');
           const d = JSON.parse(e.postData.contents);
           sheet.appendRow([new Date(), d.nombre, d.apellidos, d.tiempo, d.puntuacion]);
           return ContentService.createTextOutput('OK');
         }
 
         function doGet(e){
-          const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+          const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Siurot_&_Go');
           const filas = sheet.getDataRange().getValues().slice(1);
           const datos = filas
             .filter(f=>f[1])
@@ -1811,7 +1811,8 @@ function cargarRanking(){
     return;
   }
   cont.innerHTML = '<div class="vacio">Cargando…</div>';
-  fetch(HOF_URL).then(r=>r.json()).then(datos=>{
+  fetch(HOF_URL+'?t='+Date.now()).then(r=>r.json()).then(datos=>{
+    if(datos && !Array.isArray(datos)) datos = datos.datos || datos.data || datos.rows || datos.ranking || [];
     cont.innerHTML = (datos && datos.length) ? datos.map((d,i)=>`
       <div class="linea">
         <span class="rk-pos">${i+1}</span>
