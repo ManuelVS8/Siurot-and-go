@@ -1576,7 +1576,8 @@ function comprobarPago(){
 
     if(cumpleHOF){
       estado._ultimoHOF = { modo: estado.modo, tiempo: tiempoSeg, total: debe };
-      setTimeout(()=>abrirHOF(tiempoSeg), 1500);
+      clearTimeout(estado._hofTimer);
+      estado._hofTimer = setTimeout(()=>abrirHOF(tiempoSeg), 1500);
     }
     estado.inicioPedido = null; estado.huboError = false;
   } else if(pone>debe){
@@ -1664,6 +1665,7 @@ function mostrarTicket(datos){
   });
 }
 function nuevoPedido(){
+  clearTimeout(estado._hofTimer); estado._ultimoHOF=null; cerrarHOF();
   estado.cesta={}; estado.bandeja={};
   estado.inicioPedido=null; estado.huboError=false;
   cerrarModal();
@@ -1765,6 +1767,16 @@ function confeti(dorado){
    ========================================================= */
 const HOF_URL = 'https://script.google.com/macros/s/AKfycbxYNz7wXhyUFzbEMoS1023ubcqPYrs1FDnlfAw8mFzd2JPIh52FZedik_oZNGkP4LaE/exec';
 
+function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const HOF_HOJA = 'Siurot_&_Go';
+function leerLocalHOF(){ try{ return JSON.parse(localStorage.getItem('siurotgo_hof')||'[]'); }catch(e){ return []; } }
+function guardarLocalHOF(reg){
+  try{
+    const l = leerLocalHOF(); l.push(reg);
+    l.sort((a,b)=>a.tiempo-b.tiempo);
+    localStorage.setItem('siurotgo_hof', JSON.stringify(l.slice(0,20)));
+  }catch(e){}
+}
 function formatoTiempo(s){
   const m = Math.floor(s/60), r = s%60;
   return m>0 ? `${m} min ${r}s` : `${r}s`;
@@ -1785,12 +1797,17 @@ function guardarHOF(){
   localStorage.setItem('siurotgo_apellidos', apellidos);
   reproducir('tap');
   const datos = estado._ultimoHOF;
-  if(datos && HOF_URL && !HOF_URL.includes('PEGA_AQUI')){
-    fetch(HOF_URL, {
-      method:'POST', mode:'no-cors',
-      headers:{'Content-Type':'text/plain'},
-      body: JSON.stringify({ nombre, apellidos, tiempo:datos.tiempo, puntuacion:(datos.total/100) })
-    }).catch(()=>{});
+  estado._ultimoHOF = null;
+  if(datos){
+    const reg = { nombre, apellidos, tiempo:datos.tiempo, puntuacion:datos.total/100 };
+    guardarLocalHOF(reg);
+    if(HOF_URL && !HOF_URL.includes('PEGA_AQUI')){
+      fetch(HOF_URL, {
+        method:'POST', mode:'no-cors', redirect:'follow',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify(Object.assign({ hoja:HOF_HOJA, juego:HOF_HOJA, sheet:HOF_HOJA }, reg))
+      }).catch(()=>{});
+    }
   }
   cerrarHOF();
 }
@@ -1811,14 +1828,26 @@ function cargarRanking(){
     return;
   }
   cont.innerHTML = '<div class="vacio">Cargando…</div>';
-  fetch(HOF_URL+'?t='+Date.now()).then(r=>r.json()).then(datos=>{
-    if(datos && !Array.isArray(datos)) datos = datos.datos || datos.data || datos.rows || datos.ranking || [];
-    cont.innerHTML = (datos && datos.length) ? datos.map((d,i)=>`
+  const pintar = (datos, aviso)=>{
+    cont.innerHTML = (datos.length ? datos.map((d,i)=>`
       <div class="linea">
         <span class="rk-pos">${i+1}</span>
-        <span class="t"><b>${d.nombre}${d.apellidos?' '+d.apellidos:''}</b><span>${formatoTiempo(d.tiempo)} · ${(+d.puntuacion).toFixed(2).replace('.',',')} €</span></span>
-      </div>`).join('') : '<div class="vacio">Todavía no hay nadie en el tablón. ¡Sé el primero!</div>';
-  }).catch(()=>{ cont.innerHTML = '<div class="vacio">No se ha podido cargar el tablón.</div>'; });
+        <span class="t"><b>${esc(d.nombre)}${d.apellidos?' '+esc(d.apellidos):''}</b><span>${formatoTiempo(Math.round(+String(d.tiempo).replace(',','.')))} · ${(+String(d.puntuacion).replace(',','.')).toFixed(2).replace('.',',')} €</span></span>
+      </div>`).join('') : '<div class="vacio">Todavía no hay nadie en el tablón. ¡Sé el primero!</div>')
+      + (aviso?`<div class="vacio">${aviso}</div>`:'');
+  };
+  const unir = (remoto)=>{
+    const claves = new Set(remoto.map(d=>[d.nombre,d.apellidos||'',Math.round(+String(d.tiempo).replace(',','.'))].join('|')));
+    const extra = leerLocalHOF().filter(d=>!claves.has([d.nombre,d.apellidos||'',Math.round(d.tiempo)].join('|')));
+    return remoto.concat(extra)
+      .sort((a,b)=>(+String(a.tiempo).replace(',','.'))-(+String(b.tiempo).replace(',','.'))).slice(0,10);
+  };
+  fetch(HOF_URL+(HOF_URL.includes('?')?'&':'?')+'hoja='+encodeURIComponent(HOF_HOJA)+'&t='+Date.now(), {redirect:'follow'})
+    .then(r=>r.json()).then(datos=>{
+      if(datos && !Array.isArray(datos)) datos = datos.datos || datos.data || datos.rows || datos.ranking || [];
+      datos = (datos||[]).filter(d=>d && d.nombre);
+      pintar(unir(datos));
+    }).catch(()=>{ pintar(unir([]), 'Sin conexión con el tablón: se muestran los récords de este equipo.'); });
 }
 
 /* ---------- ARRANQUE ---------- */
